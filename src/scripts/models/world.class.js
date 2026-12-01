@@ -5,6 +5,12 @@ class World {
         new Chicken(),
         new Chicken()
     ];
+    clouds = [
+        new Clouds('assets/imgs/backgrounds/clouds/cloud_1.png'),
+        new Clouds('assets/imgs/backgrounds/clouds/cloud_2.png'),
+        new Clouds('assets/imgs/backgrounds/clouds/cloud_3.png')
+    ];
+
 
     ctx;
     canvas;
@@ -21,6 +27,10 @@ class World {
 
         this.enemies.forEach(enemy => {
             this.ctx.drawImage(enemy.img, enemy.positionX, enemy.positionY, enemy.width, enemy.height);
+        });
+
+        this.clouds.forEach(cloud => {
+            this.ctx.drawImage(cloud.img, cloud.positionX, cloud.positionY, cloud.width, cloud.height);
         });
 
         let self = this;
