@@ -1,10 +1,10 @@
 class MovableObjects {
-    positionX = 20;
-    positionY = 80;
+    positionX = 50;
+    positionY = 350;
     img;
 
-    height = 40;
-    width = 40;
+    height = 100;
+    width = 100;
     
 
     loadImage(path) {
