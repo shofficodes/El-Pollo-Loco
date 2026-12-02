@@ -12,7 +12,7 @@ class World {
     ];
     backgroundObjects = [
         new BackgroundObject('assets/imgs/backgrounds/layers/1_sky.png', 0, 0),
-        new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains.png', 0, 0),
+        new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains_far.png', 0, 0),
         new BackgroundObject('assets/imgs/backgrounds/layers/3_mesas_mid.png', 0, 0),
         new BackgroundObject('assets/imgs/backgrounds/layers/4_dunes_near.png', 0, 0),
         new BackgroundObject('assets/imgs/backgrounds/layers/5_ground.png', 0, 0)
@@ -30,10 +30,10 @@ class World {
     draw(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
+        this.addObjectsToMap(this.backgroundObjects);
         this.addToMap(this.character);
         this.addObjectsToMap(this.enemies);
         this.addObjectsToMap(this.clouds);
-        this.addObjectsToMap(this.backgroundObjects);
 
         let self = this;
         requestAnimationFrame(function() {
