@@ -1,13 +1,13 @@
 let canvas;
 let world;
+let keyboard = new Keyboard();
 
 function init() {
     canvas = document.getElementById("canvas");
-    world = new World(canvas);
+    world = new World(canvas, keyboard);
 
 };
 
-let keyboard = new Keyboard();
 
 const KEY_MAP = {
     ArrowRight: 'right',

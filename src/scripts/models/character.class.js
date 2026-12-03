@@ -15,12 +15,16 @@ class Character extends MovableObjects {
         this.animate();
     }
 
+    world;
+
     animate() {
         setInterval(() => {
-            let i = this.currentImage % this.characterImgs.length;
-            let path = this.characterImgs[i];
-            this.img = this.imageCache[path];
-            this.currentImage++;
+            if (this.world.keyboard.right) {
+                let i = this.currentImage % this.characterImgs.length;
+                let path = this.characterImgs[i];
+                this.img = this.imageCache[path];
+                this.currentImage++;
+            }
         }, 1000 / 6);
     }
 

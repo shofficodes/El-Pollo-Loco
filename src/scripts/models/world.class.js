@@ -21,10 +21,17 @@ class World {
 
     ctx;
     canvas;
-    constructor(canvas) {
+    keyboard; 
+    constructor(canvas, keyboard) {
         this.canvas = canvas;
+        this.keyboard = keyboard;
         this.ctx = canvas.getContext('2d');
         this.draw();
+        this.setWorld();
+    }
+
+    setWorld() {
+        this.character.world = this;
     }
 
     draw(){
