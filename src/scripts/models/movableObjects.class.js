@@ -7,6 +7,7 @@ class MovableObjects {
     width = 100;
 
     imageCache = [];
+    currentImage = 0;
 
     loadImage(path) {
         this.img = new Image();

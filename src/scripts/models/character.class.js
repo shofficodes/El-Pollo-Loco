@@ -8,8 +8,6 @@ class Character extends MovableObjects {
         'assets/imgs/character/walk_6.png'
     ];
 
-    currentImage = 0;
-
     constructor() {
         super().loadImage('assets/imgs/character/walk_1.png');
         this.loadImages(this.characterImgs);
