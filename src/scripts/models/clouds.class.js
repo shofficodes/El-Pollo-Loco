@@ -7,5 +7,13 @@ class Clouds extends MovableObjects {
        super().loadImage(path);
 
         this.positionX = Math.random() * 700;
+
+        this.animate();
+    }
+
+    animate() {
+        setInterval(() => {
+            this.positionX -= 0.15;
+        }, 1000 / 60);
     }
 }
