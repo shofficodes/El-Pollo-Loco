@@ -8,9 +8,22 @@ class Character extends MovableObjects {
         'assets/imgs/character/walk_6.png'
     ];
 
+    currentImage = 0;
+
     constructor() {
         super().loadImage('assets/imgs/character/walk_1.png');
         this.loadImages(this.characterImgs);
+
+        this.animate();
+    }
+
+    animate() {
+        setInterval(() => {
+            let i = this.currentImage % this.characterImgs.length;
+            let path = this.characterImgs[i];
+            this.img = this.imageCache[path];
+            this.currentImage++;
+        }, 1000 / 6);
     }
 
     jump() {
