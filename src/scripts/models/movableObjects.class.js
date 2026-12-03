@@ -9,6 +9,8 @@ class MovableObjects {
     imageCache = [];
     currentImage = 0;
 
+    speed = 0.15;
+
     loadImage(path) {
         this.img = new Image();
         this.img.src = path;
@@ -24,7 +26,9 @@ class MovableObjects {
 
 
     moveLeft() {
-
+        setInterval(() => {
+            this.positionX -= this.speed;
+        }, 1000 / 60);
     }
 
     moveRight() {

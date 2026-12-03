@@ -15,6 +15,9 @@ class Chicken extends MovableObjects {
         
         this.loadImages(this.chickenImages);
         this.animate();
+
+        this.speed = 0.15 + Math.random() * 0.5;
+        this.moveLeft();
     }
 
     animate() {
