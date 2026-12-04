@@ -2,6 +2,7 @@ class Level {
     enemies;
     clouds;
     backgroundObjects;
+    levelEndX = 719;
 
     constructor(enemies, clouds, backgroundObjects) {
         this.enemies = enemies;

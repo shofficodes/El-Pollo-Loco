@@ -21,15 +21,15 @@ class Character extends MovableObjects {
     animate() {
 
         setInterval(() => {
-            if (this.world.keyboard.left) {
+            if (this.world.keyboard.left && this.positionX > 0) {
                 this.positionX -= this.movementSpeed;
                 this.otherDirection = true;
             }
-            if (this.world.keyboard.right) {
+            if (this.world.keyboard.right && this.world.level.levelEndX > this.positionX) {
                 this.positionX += this.movementSpeed;
                 this.otherDirection = false;
             }
-            this.world.camera_x = -this.positionX + 50;
+            this.world.camera_x = -this.positionX + 100;
         }, 1000 / 60);
 
         setInterval(() => {
