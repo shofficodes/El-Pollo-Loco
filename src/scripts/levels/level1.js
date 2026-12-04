@@ -2,7 +2,8 @@ const level1 = new Level(
     [
         new Chicken(),
         new Chicken(),
-        new Chicken()
+        new Chicken(), 
+        new Endboss()
     ],
     [
         new Clouds('assets/imgs/backgrounds/clouds/cloud_1.png'),

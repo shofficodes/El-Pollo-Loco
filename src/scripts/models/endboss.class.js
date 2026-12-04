@@ -1,0 +1,28 @@
+class Endboss extends MovableObjects {
+    height = 250;
+    width = 250;
+
+    positionY = 200;
+    positionX = 720;
+
+    endbossImages = [
+        'assets/imgs/enemies/endboss/walk/1.png',
+        'assets/imgs/enemies/endboss/walk/2.png',
+        'assets/imgs/enemies/endboss/walk/3.png',
+        'assets/imgs/enemies/endboss/walk/4.png',
+        'assets/imgs/enemies/endboss/walk/5.png',
+        'assets/imgs/enemies/endboss/walk/6.png'
+    ];
+
+    constructor() {
+        super().loadImage(this.endbossImages[0]);
+
+        this.loadImages(this.endbossImages);
+
+        this.animate();
+    }
+
+    animate() {
+        setInterval(() => this.playAnimation(this.endbossImages), 1000 / 9);
+    }
+}
