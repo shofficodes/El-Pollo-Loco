@@ -23,9 +23,11 @@ class Character extends MovableObjects {
         setInterval(() => {
             if (this.world.keyboard.left) {
                 this.positionX -= this.movementSpeed;
+                this.otherDirection = true;
             }
             if (this.world.keyboard.right) {
                 this.positionX += this.movementSpeed;
+                this.otherDirection = false;
             }
         }, 1000 / 60);
 
