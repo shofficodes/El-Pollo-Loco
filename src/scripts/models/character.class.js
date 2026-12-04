@@ -29,6 +29,7 @@ class Character extends MovableObjects {
                 this.positionX += this.movementSpeed;
                 this.otherDirection = false;
             }
+            this.world.camera_x = -this.positionX + 50;
         }, 1000 / 60);
 
         setInterval(() => {
@@ -37,6 +38,7 @@ class Character extends MovableObjects {
                 let path = this.characterImgs[i];
                 this.img = this.imageCache[path];
                 this.currentImage++;
+
             }
         }, 1000 / 9);
     }
