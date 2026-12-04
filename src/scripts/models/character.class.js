@@ -19,7 +19,6 @@ class Character extends MovableObjects {
     movementSpeed = 5;
 
     animate() {
-
         setInterval(() => {
             if (this.world.keyboard.left && this.positionX > 0) {
                 this.positionX -= this.movementSpeed;
@@ -34,11 +33,7 @@ class Character extends MovableObjects {
 
         setInterval(() => {
             if (this.world.keyboard.right || this.world.keyboard.left) {
-                let i = this.currentImage % this.characterImgs.length;
-                let path = this.characterImgs[i];
-                this.img = this.imageCache[path];
-                this.currentImage++;
-
+                this.playAnimation(this.characterImgs);
             }
         }, 1000 / 9);
     }

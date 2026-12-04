@@ -25,6 +25,12 @@ class MovableObjects {
         });
     }
 
+    playAnimation(arr) {
+        let i = this.currentImage % arr.length;
+        this.img = this.imageCache[arr[i]];
+        this.currentImage++;
+    }
+
 
     moveLeft() {
         setInterval(() => {
