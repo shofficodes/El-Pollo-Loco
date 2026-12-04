@@ -16,16 +16,27 @@ class Character extends MovableObjects {
     }
 
     world;
+    movementSpeed = 5;
 
     animate() {
+
         setInterval(() => {
+            if (this.world.keyboard.left) {
+                this.positionX -= this.movementSpeed;
+            }
             if (this.world.keyboard.right) {
+                this.positionX += this.movementSpeed;
+            }
+        }, 1000 / 60);
+
+        setInterval(() => {
+            if (this.world.keyboard.right || this.world.keyboard.left) {
                 let i = this.currentImage % this.characterImgs.length;
                 let path = this.characterImgs[i];
                 this.img = this.imageCache[path];
                 this.currentImage++;
             }
-        }, 1000 / 6);
+        }, 1000 / 9);
     }
 
     jump() {
