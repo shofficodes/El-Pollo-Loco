@@ -56,5 +56,6 @@ class World {
             movableObject.positionX = movableObject.positionX * -1;
             this.ctx.restore();
         }
+        movableObject.drawFrame(this.ctx);
     }
 }

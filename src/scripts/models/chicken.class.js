@@ -8,6 +8,13 @@ class Chicken extends MovableObjects {
         'assets/imgs/enemies/chicken/chicken_normal/6.png'
     ];
 
+    offset = {
+        top: 16,
+        left: 6,
+        right: 6,
+        bottom: 0
+    };
+
     constructor() {
         super().loadImage('assets/imgs/enemies/chicken/chicken_normal/1.png');
 

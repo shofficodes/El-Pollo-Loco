@@ -29,6 +29,13 @@ class Character extends MovableObjects {
     world;
     speed = 5;
 
+    offset = {
+        top: 9,
+        left: 22,
+        right: 19,
+        bottom: 3
+    };
+
     animate() {
         setInterval(() => {
             if (this.world.keyboard.left && this.positionX > 0) {

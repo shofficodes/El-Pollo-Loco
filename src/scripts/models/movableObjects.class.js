@@ -12,6 +12,13 @@ class MovableObjects {
     speed = 0.15;
     otherDirection = false;
 
+    offset = {
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0
+    };
+
     loadImage(path) {
         this.img = new Image();
         this.img.src = path;
@@ -23,6 +30,21 @@ class MovableObjects {
             img.src = path;
             this.imageCache[path] = img;
         });
+    }
+
+    drawFrame(ctx) {
+        if (this instanceof Character || this instanceof Chicken || this instanceof Endboss) {
+            ctx.beginPath();
+            ctx.lineWidth = '2';
+            ctx.strokeStyle = 'blue';
+            ctx.rect(
+                this.positionX + this.offset.left,
+                this.positionY + this.offset.top,
+                this.width - this.offset.left - this.offset.right,
+                this.height - this.offset.top - this.offset.bottom
+            );
+            ctx.stroke();
+        }
     }
 
     playAnimation(arr) {

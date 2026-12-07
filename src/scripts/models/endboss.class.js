@@ -5,6 +5,13 @@ class Endboss extends MovableObjects {
     positionY = 200;
     positionX = 720;
 
+    offset = {
+        top: 0,
+        left: 8,
+        right: 0,
+        bottom: 0
+    };
+
     endbossImages = [
         'assets/imgs/enemies/endboss/walk/1.png',
         'assets/imgs/enemies/endboss/walk/2.png',
