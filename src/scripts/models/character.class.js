@@ -11,6 +11,7 @@ class Character extends MovableObjects {
     constructor() {
         super().loadImage('assets/imgs/character/walk_1.png');
         this.loadImages(this.characterImgs);
+        this.applyGravity();
 
         this.animate();
     }

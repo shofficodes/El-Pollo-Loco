@@ -1,6 +1,6 @@
 class MovableObjects {
     positionX = 50;
-    positionY = 350;
+    positionY = 50;
     img;
 
     height = 100;
@@ -31,6 +31,21 @@ class MovableObjects {
         this.currentImage++;
     }
 
+    speedY = 0;
+    acceleration = 2.5;
+
+    applyGravity() {
+        setInterval(() => {
+            if (this.isAboveGround() || this.speedY > 0) {
+                this.positionY -= this.speedY;
+                this.speedY -= this.acceleration;
+            }
+        }, 1000 / 25);
+    }
+
+    isAboveGround() {
+        return this.positionY < 350;
+    }
 
     moveLeft() {
         setInterval(() => {
