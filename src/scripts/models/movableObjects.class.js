@@ -47,6 +47,13 @@ class MovableObjects {
         }
     }
 
+    isColliding(movableObject) {
+        return this.positionX + this.width - this.offset.right > movableObject.positionX + movableObject.offset.left &&
+            this.positionY + this.height - this.offset.bottom > movableObject.positionY + movableObject.offset.top &&
+            this.positionX + this.offset.left < movableObject.positionX + movableObject.width - movableObject.offset.right &&
+            this.positionY + this.offset.top < movableObject.positionY + movableObject.height - movableObject.offset.bottom;
+    }
+
     playAnimation(arr) {
         let i = this.currentImage % arr.length;
         this.img = this.imageCache[arr[i]];
