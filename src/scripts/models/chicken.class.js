@@ -14,13 +14,13 @@ class Chicken extends MovableObjects {
         this.positionX = 200 + Math.random() * 500;
 
         this.loadImages(this.chickenImages);
-        this.animate();
-        this.applyGravity();
         this.speed = 0.15 + Math.random() * 0.5;
-        this.moveLeft();
+        this.applyGravity();
+        this.animate();
     }
 
     animate() {
+        setInterval(() => this.moveLeft(), 1000 / 60);
         setInterval(() => this.playAnimation(this.chickenImages), 1000 / 9);
     }
 

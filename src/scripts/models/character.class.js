@@ -27,20 +27,22 @@ class Character extends MovableObjects {
     }
 
     world;
-    movementSpeed = 5;
+    speed = 5;
 
     animate() {
         setInterval(() => {
             if (this.world.keyboard.left && this.positionX > 0) {
-                this.positionX -= this.movementSpeed;
+                this.moveLeft();
                 this.otherDirection = true;
             }
             if (this.world.keyboard.right && this.world.level.levelEndX > this.positionX) {
-                this.positionX += this.movementSpeed;
+                this.moveRight();
                 this.otherDirection = false;
             }
-            if (this.world.keyboard.up && this.isAboveGround() == false) {
-                this.jump();
+            if (this.world.keyboard.up || this.world.keyboard.space) {
+                if(this.isAboveGround() == false) {
+                    this.jump();
+                }
             }
             this.world.camera_x = -this.positionX + 100;
         }, 1000 / 60);
@@ -55,9 +57,4 @@ class Character extends MovableObjects {
             }
         }, 1000 / 9);
     }
-
-    jump() {
-        this.speedY = 30;
-    }
-
 }

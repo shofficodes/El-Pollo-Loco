@@ -48,12 +48,14 @@ class MovableObjects {
     }
 
     moveLeft() {
-        setInterval(() => {
-            this.positionX -= this.speed;
-        }, 1000 / 60);
+        this.positionX -= this.speed;
     }
 
     moveRight() {
+        this.positionX += this.speed;
+    }
 
+    jump() {
+        this.speedY = 30;
     }
 }

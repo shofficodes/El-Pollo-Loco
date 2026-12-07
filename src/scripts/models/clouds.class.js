@@ -8,8 +8,10 @@ class Clouds extends MovableObjects {
 
         this.positionX = Math.random() * 700;
 
-        this.moveLeft();
+        this.animate();
     }
 
-    
+    animate() {
+        setInterval(() => this.moveLeft(), 1000 / 60);
+    }
 }
