@@ -1,6 +1,6 @@
 class MovableObjects {
     positionX = 50;
-    positionY = 50;
+    positionY = 350;
     img;
 
     height = 100;

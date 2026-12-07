@@ -8,9 +8,19 @@ class Character extends MovableObjects {
         'assets/imgs/character/walk_6.png'
     ];
 
+    characterImgsJump = [
+        'assets/imgs/character/jump_1.png',
+        'assets/imgs/character/jump_2.png',
+        'assets/imgs/character/jump_3.png',
+        'assets/imgs/character/jump_4.png',
+        'assets/imgs/character/jump_5.png',
+        'assets/imgs/character/jump_6.png'
+    ];
+
     constructor() {
         super().loadImage('assets/imgs/character/walk_1.png');
         this.loadImages(this.characterImgs);
+        this.loadImages(this.characterImgsJump);
         this.applyGravity();
 
         this.animate();
@@ -29,18 +39,25 @@ class Character extends MovableObjects {
                 this.positionX += this.movementSpeed;
                 this.otherDirection = false;
             }
+            if (this.world.keyboard.up && this.isAboveGround() == false) {
+                this.jump();
+            }
             this.world.camera_x = -this.positionX + 100;
         }, 1000 / 60);
 
         setInterval(() => {
-            if (this.world.keyboard.right || this.world.keyboard.left) {
-                this.playAnimation(this.characterImgs);
+            if (this.isAboveGround()) {
+                this.playAnimation(this.characterImgsJump);
+            } else {
+                if (this.world.keyboard.right || this.world.keyboard.left) {
+                    this.playAnimation(this.characterImgs);
+                }
             }
         }, 1000 / 9);
     }
 
     jump() {
-
+        this.speedY = 30;
     }
 
 }
