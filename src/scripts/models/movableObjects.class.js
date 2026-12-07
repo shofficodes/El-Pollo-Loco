@@ -12,6 +12,8 @@ class MovableObjects {
     speed = 0.15;
     otherDirection = false;
 
+    hp = 100;
+
     offset = {
         top: 0,
         left: 0,
