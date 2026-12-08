@@ -9,6 +9,7 @@ class World {
     camera_x = 0;
     animationFrameId;
     statusBar = new StatusBar();
+    chiliBar = new ChiliStatusBar();
 
     constructor(canvas, keyboard) {
         this.canvas = canvas;
@@ -49,6 +50,7 @@ class World {
         if (!this.statusBar.isHiddenByBlink()) {
             this.addToMap(this.statusBar);
         }
+        this.addToMap(this.chiliBar);
 
         let self = this;
         this.animationFrameId = requestAnimationFrame(function() {

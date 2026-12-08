@@ -1,21 +1,15 @@
 class StatusBar extends DrawableObject {
-    IMAGES = [
-        'assets/imgs/statusbar/health/0.png',
-        'assets/imgs/statusbar/health/20.png',
-        'assets/imgs/statusbar/health/40.png',
-        'assets/imgs/statusbar/health/60.png',
-        'assets/imgs/statusbar/health/80.png',
-        'assets/imgs/statusbar/health/100.png'
-    ];
+    IMAGES = [];
 
     percentage = 100;
 
-    constructor() {
+    constructor(type = 'health', positionY = 20, percentage = 100) {
         super();
+        this.IMAGES = [0, 20, 40, 60, 80, 100].map(p => `assets/imgs/statusbar/${type}/${p}.png`);
         this.loadImages(this.IMAGES);
-        this.setPercentage(100);
+        this.setPercentage(percentage);
         this.positionX = 20;
-        this.positionY = 20;
+        this.positionY = positionY;
         this.width = 200;
         this.height = 60;
     }
