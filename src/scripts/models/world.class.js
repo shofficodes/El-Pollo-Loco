@@ -10,6 +10,7 @@ class World {
     animationFrameId;
     statusBar = new StatusBar();
     chiliBar = new ChiliStatusBar();
+    coinCounter = new CoinCounter(this.level.coins.length);
     thrownObjects = [];
     throwKeyWasPressed = false;
     isWon = false;
@@ -135,6 +136,8 @@ class World {
             this.addToMap(this.statusBar);
         }
         this.addToMap(this.chiliBar);
+        this.addToMap(this.coinCounter);
+        this.coinCounter.drawText(this.ctx);
 
         let self = this;
         this.animationFrameId = requestAnimationFrame(function() {
