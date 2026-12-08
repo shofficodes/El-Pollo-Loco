@@ -12,6 +12,6 @@ class Clouds extends MovableObjects {
     }
 
     animate() {
-        setInterval(() => this.moveLeft(), 1000 / 60);
+        setStoppableInterval(() => this.moveLeft(), 1000 / 60);
     }
 }

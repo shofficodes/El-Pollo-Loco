@@ -24,8 +24,13 @@
 <body onload="init()">
     <h1>El Pollo Loco</h1>
 
-    <canvas id="canvas" width="720" height="480">
+    <div class="game-container">
+        <canvas id="canvas" width="720" height="480"></canvas>
 
-    </canvas>
+        <div id="gameOverScreen" class="game-over d-none">
+            <h2>Game Over</h2>
+            <button class="retry-btn" onclick="restartGame()">Retry</button>
+        </div>
+    </div>
 </body>
 </html>

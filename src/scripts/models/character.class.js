@@ -54,7 +54,7 @@ class Character extends MovableObjects {
     };
 
     animate() {
-        setInterval(() => {
+        setStoppableInterval(() => {
             if (this.isDead()) return;
             if (this.world.keyboard.left && this.positionX > 0) {
                 this.moveLeft();
@@ -72,8 +72,10 @@ class Character extends MovableObjects {
             this.world.camera_x = -this.positionX + 100;
         }, 1000 / 60);
 
-        setInterval(() => {
-            if (this.isDead()) {
+        setStoppableInterval(() => {
+            if (this.isDeadAnimationFinished()) {
+                gameOver();
+            } else if (this.isDead()) {
                 this.playDeadAnimation();
             } else if (this.isHurt()) {
                 this.playAnimation(this.characterImgsHurt);
@@ -86,6 +88,10 @@ class Character extends MovableObjects {
                 }
             }
         }, 1000 / 9);
+    }
+
+    isDeadAnimationFinished() {
+        return this.deadFrame >= this.characterImgsDead.length;
     }
 
     playDeadAnimation() {

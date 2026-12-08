@@ -1,12 +1,35 @@
 let canvas;
 let world;
 let keyboard = new Keyboard();
+let intervalIds = [];
 
 function init() {
     canvas = document.getElementById("canvas");
+    initLevel();
     world = new World(canvas, keyboard);
-
 };
+
+function setStoppableInterval(fn, time) {
+    let id = setInterval(fn, time);
+    intervalIds.push(id);
+}
+
+function stopGame() {
+    intervalIds.forEach(id => clearInterval(id));
+    intervalIds = [];
+    cancelAnimationFrame(world.animationFrameId);
+}
+
+function gameOver() {
+    document.getElementById('gameOverScreen').classList.remove('d-none');
+}
+
+function restartGame() {
+    stopGame();
+    document.getElementById('gameOverScreen').classList.add('d-none');
+    keyboard = new Keyboard();
+    init();
+}
 
 
 const KEY_MAP = {

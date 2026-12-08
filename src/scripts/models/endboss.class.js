@@ -30,6 +30,6 @@ class Endboss extends MovableObjects {
     }
 
     animate() {
-        setInterval(() => this.playAnimation(this.endbossImages), 1000 / 9);
+        setStoppableInterval(() => this.playAnimation(this.endbossImages), 1000 / 9);
     }
 }

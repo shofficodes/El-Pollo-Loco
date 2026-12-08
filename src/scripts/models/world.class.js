@@ -7,6 +7,7 @@ class World {
     canvas;
     keyboard; 
     camera_x = 0;
+    animationFrameId;
     statusBar = new StatusBar();
 
     constructor(canvas, keyboard) {
@@ -19,7 +20,7 @@ class World {
     }
 
     checkCollisions() {
-        setInterval(() => {
+        setStoppableInterval(() => {
             this.level.enemies.forEach((enemy) => {
                 if (this.character.isColliding(enemy)) {
                     this.character.hit();
@@ -49,7 +50,7 @@ class World {
         }
 
         let self = this;
-        requestAnimationFrame(function() {
+        this.animationFrameId = requestAnimationFrame(function() {
             self.draw();
         });
     }

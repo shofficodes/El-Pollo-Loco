@@ -28,7 +28,7 @@ class MovableObjects extends DrawableObject {
     acceleration = 2.5;
 
     applyGravity() {
-        setInterval(() => {
+        setStoppableInterval(() => {
             if (this.isAboveGround() || this.speedY > 0) {
                 this.positionY -= this.speedY;
                 this.speedY -= this.acceleration;

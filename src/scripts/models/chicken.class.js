@@ -27,8 +27,8 @@ class Chicken extends MovableObjects {
     }
 
     animate() {
-        setInterval(() => this.moveLeft(), 1000 / 60);
-        setInterval(() => this.playAnimation(this.chickenImages), 1000 / 9);
+        setStoppableInterval(() => this.moveLeft(), 1000 / 60);
+        setStoppableInterval(() => this.playAnimation(this.chickenImages), 1000 / 9);
     }
 
 }
