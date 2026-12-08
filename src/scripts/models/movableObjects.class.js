@@ -65,6 +65,10 @@ class MovableObjects extends DrawableObject {
         return this.hp == 0;
     }
 
+    hasLeftLevel() {
+        return this.positionX + this.width < 0;
+    }
+
     isHurt() {
         let timepassed = new Date().getTime() - this.lastHit;
         timepassed = timepassed / 500;

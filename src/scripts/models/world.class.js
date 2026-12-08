@@ -39,6 +39,8 @@ class World {
             this.thrownObjects = this.thrownObjects.filter(o => !o.isFinished);
             this.checkCollectChilis();
             this.checkChiliHits();
+            this.removeInactiveEnemies();
+            this.checkChiliRefill();
         }, 1000 / 60);
     }
 
@@ -50,7 +52,19 @@ class World {
                 }
             });
         });
-        this.level.enemies = this.level.enemies.filter(enemy => !enemy.isDead());
+    }
+
+    removeInactiveEnemies() {
+        this.level.enemies = this.level.enemies.filter(enemy => !enemy.isDead() && !enemy.hasLeftLevel());
+    }
+
+    checkChiliRefill() {
+        let onlyBossLeft = this.level.enemies.length > 0 && this.level.enemies.every(enemy => enemy instanceof Endboss);
+        let noChiliLeft = this.character.chiliAmmo == 0 && this.level.throwableObjects.length == 0 && this.thrownObjects.length == 0;
+        if (onlyBossLeft && noChiliLeft && !this.character.isDead()) {
+            let amount = 1 + Math.floor(Math.random() * 3);
+            this.level.throwableObjects = ThrowableObject.spawnRandom(amount, 0, this.level.levelEndX);
+        }
     }
 
     checkCollectChilis() {
