@@ -43,6 +43,7 @@ function initLevel() {
             new BackgroundObject('assets/imgs/backgrounds/layers/3_mesas_mid.png', 719 * 3, 0),
             new BackgroundObject('assets/imgs/backgrounds/layers/4_dunes_near.png', 719 * 3, 0),
             new BackgroundObject('assets/imgs/backgrounds/layers/5_ground.png', 719 * 3, 0)
-        ]
+        ],
+        ThrowableObject.spawnRandom(5, 200, 700)
     );
 }
