@@ -20,16 +20,114 @@
     <script src="src/scripts/models/coin.class.js"></script>
     <script src="src/scripts/models/coinCounter.class.js"></script>
     <script src="src/scripts/levels/level1.js"></script>
+    <script src="src/scripts/menu/translations.js"></script>
+    <script src="src/scripts/menu/menuData.js"></script>
+    <script src="src/scripts/menu/menuTemplates.js"></script>
+    <script src="src/scripts/menu/menu.js"></script>
     
     <script src="src/scripts/game.js"></script>
 
     <title>El Pollo Loco</title>
 </head>
-<body onload="init()">
+<body onload="initMenu()">
     <h1>El Pollo Loco</h1>
 
     <div class="game-container">
         <canvas id="canvas" width="720" height="480"></canvas>
+
+        <div id="menu" class="menu">
+            <div class="language-switch">
+                <button class="flag-btn" data-language="de" onclick="setLanguage('de')">
+                    <img src="assets/imgs/ui/flags/de.png" alt="Deutsch">
+                </button>
+                <button class="flag-btn" data-language="en" onclick="setLanguage('en')">
+                    <img src="assets/imgs/ui/flags/us.png" alt="English">
+                </button>
+            </div>
+
+            <section id="mainMenu" class="menu-screen">
+                <h2 class="menu-title">El Pollo Loco</h2>
+                <div class="menu-buttons">
+                    <button class="retry-btn menu-btn" onclick="startGame()" data-i18n="start">Start</button>
+                    <button class="retry-btn menu-btn" onclick="showMenuScreen('levelMenu')" data-i18n="level">Level</button>
+                    <button class="retry-btn menu-btn" onclick="showMenuScreen('shopMenu')" data-i18n="shop">Shop</button>
+                    <button class="retry-btn menu-btn" onclick="showMenuScreen('optionsMenu')" data-i18n="options">Optionen</button>
+                </div>
+            </section>
+
+            <section id="levelMenu" class="menu-screen d-none">
+                <h2 class="menu-subtitle" data-i18n="level">Level</h2>
+                <div id="chapterList" class="chapter-list"></div>
+                <button class="retry-btn back-btn" onclick="showMenuScreen('mainMenu')" data-i18n="back">Zurück</button>
+            </section>
+
+            <section id="shopMenu" class="menu-screen d-none">
+                <h2 class="menu-subtitle" data-i18n="shop">Shop</h2>
+                <div class="shop-header">
+                    <div class="shop-tabs">
+                        <button class="shop-tab" data-tab="characters" onclick="showShopTab('characters')" data-i18n="characters">Charaktere</button>
+                        <button class="shop-tab" data-tab="weapons" onclick="showShopTab('weapons')" data-i18n="weapons">Waffen</button>
+                    </div>
+                    <div class="shop-balance">
+                        <img src="assets/imgs/coin/spin/coin_1.png" alt="Coins">
+                        <span>0</span>
+                    </div>
+                </div>
+                <div id="shopItems" class="shop-items"></div>
+                <button class="retry-btn back-btn" onclick="showMenuScreen('mainMenu')" data-i18n="back">Zurück</button>
+            </section>
+
+            <section id="optionsMenu" class="menu-screen d-none">
+                <h2 class="menu-subtitle" data-i18n="options">Optionen</h2>
+                <div class="options-list">
+                    <label class="option-row">
+                        <span data-i18n="music">Musik</span>
+                        <input type="range" min="0" max="100" value="70">
+                    </label>
+                    <label class="option-row">
+                        <span data-i18n="sounds">Soundeffekte</span>
+                        <input type="range" min="0" max="100" value="80">
+                    </label>
+                    <label class="option-row">
+                        <span data-i18n="mute">Stummschalten</span>
+                        <input type="checkbox" class="toggle">
+                    </label>
+                    <label class="option-row">
+                        <span data-i18n="difficulty">Schwierigkeit</span>
+                        <select class="option-select">
+                            <option data-i18n="easy">Leicht</option>
+                            <option data-i18n="normal" selected>Normal</option>
+                            <option data-i18n="hard">Schwer</option>
+                        </select>
+                    </label>
+                    <label class="option-row">
+                        <span data-i18n="fullscreen">Vollbild</span>
+                        <input type="checkbox" class="toggle">
+                    </label>
+                    <label class="option-row">
+                        <span data-i18n="screenShake">Bildschirmwackeln</span>
+                        <input type="checkbox" class="toggle" checked>
+                    </label>
+                    <label class="option-row">
+                        <span data-i18n="showFps">FPS anzeigen</span>
+                        <input type="checkbox" class="toggle">
+                    </label>
+                    <label class="option-row">
+                        <span data-i18n="showHitboxes">Hitboxen anzeigen</span>
+                        <input type="checkbox" class="toggle">
+                    </label>
+                    <div class="option-row">
+                        <span data-i18n="controls">Steuerung</span>
+                        <button class="option-btn" data-i18n="show">Anzeigen</button>
+                    </div>
+                    <div class="option-row">
+                        <span data-i18n="resetProgress">Spielstand</span>
+                        <button class="option-btn danger" data-i18n="reset">Zurücksetzen</button>
+                    </div>
+                </div>
+                <button class="retry-btn back-btn" onclick="showMenuScreen('mainMenu')" data-i18n="back">Zurück</button>
+            </section>
+        </div>
 
         <div id="gameOverScreen" class="end-screen d-none">
             <h2>Game Over</h2>
