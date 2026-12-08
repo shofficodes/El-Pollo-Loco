@@ -26,6 +26,13 @@ class StatusBar extends DrawableObject {
         this.img = this.imageCache[path];
     }
 
+    isHiddenByBlink() {
+        let blinkPhase = Math.floor(new Date().getTime() / 250) % 2;
+        let isEmpty = this.resolveImageIndex() == 0;
+        let isDead = this.percentage == 0;
+        return isEmpty && !isDead && blinkPhase == 0;
+    }
+
     resolveImageIndex() {
         if (this.percentage == 100) {
             return 5;

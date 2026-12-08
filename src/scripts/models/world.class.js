@@ -44,7 +44,9 @@ class World {
         this.addObjectsToMap(this.level.clouds);
 
         this.ctx.translate(-this.camera_x, 0);
-        this.addToMap(this.statusBar);
+        if (!this.statusBar.isHiddenByBlink()) {
+            this.addToMap(this.statusBar);
+        }
 
         let self = this;
         requestAnimationFrame(function() {
