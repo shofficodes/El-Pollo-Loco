@@ -6,11 +6,11 @@ function initLevel() {
             ...Chicken.spawnRandom(3, 200, 700),
             new Endboss()
         ],
-        [
-            new Clouds('assets/imgs/backgrounds/clouds/cloud_1.png'),
-            new Clouds('assets/imgs/backgrounds/clouds/cloud_2.png'),
-            new Clouds('assets/imgs/backgrounds/clouds/cloud_3.png')
-        ],
+        Clouds.spawnRandom([
+            'assets/imgs/backgrounds/clouds/cloud_1.png',
+            'assets/imgs/backgrounds/clouds/cloud_2.png',
+            'assets/imgs/backgrounds/clouds/cloud_3.png'
+        ], 0, 700),
         [
             new BackgroundObject('assets/imgs/backgrounds/layers/1_sky.png', -719, 0),
             new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains_far.png', -719, 0),
