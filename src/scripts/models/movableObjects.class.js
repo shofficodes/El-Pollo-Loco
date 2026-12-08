@@ -1,14 +1,4 @@
-class MovableObjects {
-    positionX = 50;
-    positionY = 350;
-    img;
-
-    height = 100;
-    width = 100;
-
-    imageCache = [];
-    currentImage = 0;
-
+class MovableObjects extends DrawableObject {
     speed = 0.15;
     otherDirection = false;
 
@@ -20,19 +10,6 @@ class MovableObjects {
         right: 0,
         bottom: 0
     };
-
-    loadImage(path) {
-        this.img = new Image();
-        this.img.src = path;
-    }
-
-    loadImages(arr) {
-        arr.forEach(path => {
-            let img = new Image();
-            img.src = path;
-            this.imageCache[path] = img;
-        });
-    }
 
     drawFrame(ctx) {
         if (this instanceof Character || this instanceof Chicken || this instanceof Endboss) {
