@@ -37,7 +37,20 @@ class World {
             }
             this.throwKeyWasPressed = throwKeyPressed;
             this.thrownObjects = this.thrownObjects.filter(o => !o.isFinished);
+            this.checkCollectChilis();
         }, 1000 / 60);
+    }
+
+    checkCollectChilis() {
+        this.level.throwableObjects = this.level.throwableObjects.filter((chili) => {
+            let canCollect = this.character.chiliAmmo < this.character.maxChiliAmmo;
+            if (canCollect && this.character.isColliding(chili)) {
+                this.character.chiliAmmo++;
+                this.updateChiliBar();
+                return false;
+            }
+            return true;
+        });
     }
 
     throwChili() {

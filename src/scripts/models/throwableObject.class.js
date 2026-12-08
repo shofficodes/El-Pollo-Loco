@@ -3,6 +3,13 @@ class ThrowableObject extends MovableObjects {
     height = 60;
     positionY = 390;
 
+    offset = {
+        top: 25,
+        left: 5,
+        right: 5,
+        bottom: 5
+    };
+
     // --- Wurf-Einstellungen (zum Optimieren) ---
     throwSpeedX = 7.5;      // Pixel pro Frame nach vorne
     throwSpeedY = 12.5;      // Startgeschwindigkeit nach oben
