@@ -20,7 +20,7 @@ canvas{
     position: relative;
 }
 
-.game-over {
+.end-screen {
     position: absolute;
     inset: 0;
     display: flex;
@@ -33,7 +33,7 @@ canvas{
     font-family: 'Courier New', monospace;
 }
 
-.game-over h2 {
+.end-screen h2 {
     margin: 0;
     font-size: 64px;
     text-transform: uppercase;
@@ -63,6 +63,34 @@ canvas{
 .retry-btn:active {
     transform: translate(5px, 5px);
     box-shadow: none;
+}
+
+.end-screen-buttons {
+    display: flex;
+    gap: 24px;
+}
+
+.you-win {
+    background-color: rgba(255, 200, 90, 0.2);
+}
+
+.you-win h2 {
+    font-size: 80px;
+    color: #ffd23f;
+    text-shadow:
+        -2px -2px 0 #3b1f0e,
+        2px -2px 0 #3b1f0e,
+        -2px 2px 0 #3b1f0e,
+        2px 2px 0 #3b1f0e,
+        6px 6px 0 rgba(0, 0, 0, 0.45);
+}
+
+.next-btn {
+    background-color: #4caf50;
+}
+
+.next-btn:hover {
+    background-color: #5fc463;
 }
 
 .d-none {

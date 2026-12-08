@@ -25,11 +25,20 @@ function gameOver() {
     document.getElementById('gameOverScreen').classList.remove('d-none');
 }
 
+function youWin() {
+    document.getElementById('youWinScreen').classList.remove('d-none');
+}
+
 function restartGame() {
     stopGame();
     document.getElementById('gameOverScreen').classList.add('d-none');
+    document.getElementById('youWinScreen').classList.add('d-none');
     keyboard = new Keyboard();
     init();
+}
+
+function nextLevel() {
+    restartGame(); // vorerst gibt es nur ein Level
 }
 
 

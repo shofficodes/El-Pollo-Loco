@@ -12,6 +12,7 @@ class World {
     chiliBar = new ChiliStatusBar();
     thrownObjects = [];
     throwKeyWasPressed = false;
+    isWon = false;
 
     constructor(canvas, keyboard) {
         this.canvas = canvas;
@@ -41,7 +42,16 @@ class World {
             this.checkChiliHits();
             this.removeInactiveEnemies();
             this.checkChiliRefill();
+            this.checkWin();
         }, 1000 / 60);
+    }
+
+    checkWin() {
+        let bossLeft = this.level.enemies.some(enemy => enemy instanceof Endboss);
+        if (!bossLeft && !this.isWon && !this.character.isDead()) {
+            this.isWon = true;
+            youWin();
+        }
     }
 
     checkChiliHits() {
@@ -95,7 +105,7 @@ class World {
     checkCollisions() {
         setStoppableInterval(() => {
             this.level.enemies.forEach((enemy) => {
-                if (this.character.isColliding(enemy)) {
+                if (!this.isWon && this.character.isColliding(enemy)) {
                     this.character.hit();
                     this.statusBar.setPercentage(this.character.hp);
                 }
