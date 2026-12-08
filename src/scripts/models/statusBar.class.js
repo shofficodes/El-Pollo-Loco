@@ -10,8 +10,8 @@ class StatusBar extends DrawableObject {
         this.setPercentage(percentage);
         this.positionX = 20;
         this.positionY = positionY;
-        this.width = 200;
-        this.height = 60;
+        this.width = 175;
+        this.height = 50;
     }
 
     setPercentage(percentage) {
