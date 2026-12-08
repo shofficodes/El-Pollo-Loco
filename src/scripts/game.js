@@ -53,6 +53,7 @@ const KEY_MAP = {
 };
 
 let DEBUG_KEYS = false;
+let DEBUG_HITBOXES = false;
 
 function setKey(e, isPressed) {
     const action = KEY_MAP[e.key];
