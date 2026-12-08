@@ -28,7 +28,10 @@ const TRANSLATIONS = {
         controls: 'Steuerung',
         show: 'Anzeigen',
         resetProgress: 'Spielstand',
-        reset: 'Zurücksetzen'
+        reset: 'Zurücksetzen',
+        pause: 'Pause',
+        continue: 'Weiter',
+        quit: 'Beenden'
     },
     en: {
         start: 'Start',
@@ -58,6 +61,9 @@ const TRANSLATIONS = {
         controls: 'Controls',
         show: 'Show',
         resetProgress: 'Save game',
-        reset: 'Reset'
+        reset: 'Reset',
+        pause: 'Pause',
+        continue: 'Continue',
+        quit: 'Quit'
     }
 };

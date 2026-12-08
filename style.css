@@ -401,3 +401,27 @@ canvas{
 .option-btn.danger {
     background-color: #b03030;
 }
+
+/* ---------- Pause ---------- */
+
+.pause-screen {
+    z-index: 2;
+    font-family: 'Silkscreen', monospace;
+}
+
+.pause-screen h2 {
+    font-weight: normal;
+}
+
+.pause-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pause-btn {
+    width: 260px;
+    padding: 8px 0;
+    font-size: 24px;
+    font-weight: normal;
+}

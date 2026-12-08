@@ -129,6 +129,14 @@
             </section>
         </div>
 
+        <div id="pauseScreen" class="end-screen pause-screen d-none">
+            <h2 data-i18n="pause">Pause</h2>
+            <div class="pause-buttons">
+                <button class="retry-btn pause-btn next-btn" onclick="continueGame()" data-i18n="continue">Weiter</button>
+                <button class="retry-btn pause-btn" onclick="quitGame()" data-i18n="quit">Beenden</button>
+            </div>
+        </div>
+
         <div id="gameOverScreen" class="end-screen d-none">
             <h2>Game Over</h2>
             <button class="retry-btn" onclick="restartGame()">Retry</button>

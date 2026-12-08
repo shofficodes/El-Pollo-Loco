@@ -2,6 +2,7 @@ let canvas;
 let world;
 let keyboard = new Keyboard();
 let intervalIds = [];
+let isPaused = false;
 
 function init() {
     canvas = document.getElementById("canvas");
@@ -9,8 +10,11 @@ function init() {
     world = new World(canvas, keyboard);
 };
 
+// während der Pause laufen die Intervalle weiter, führen aber nichts aus
 function setStoppableInterval(fn, time) {
-    let id = setInterval(fn, time);
+    let id = setInterval(() => {
+        if (!isPaused) fn();
+    }, time);
     intervalIds.push(id);
     return id;
 }
@@ -41,6 +45,49 @@ function nextLevel() {
     restartGame(); // vorerst gibt es nur ein Level
 }
 
+function isScreenVisible(id) {
+    return !document.getElementById(id).classList.contains('d-none');
+}
+
+// Pause nur, wenn gerade ein Level läuft (nicht im Menü, nicht auf Game Over / You Win)
+function canTogglePause() {
+    let isMenuOpen = isScreenVisible('menu');
+    let isGameEnded = isScreenVisible('gameOverScreen') || isScreenVisible('youWinScreen');
+    return world && !isMenuOpen && !isGameEnded;
+}
+
+function togglePause() {
+    if (isPaused) {
+        continueGame();
+    } else {
+        pauseGame();
+    }
+}
+
+function pauseGame() {
+    isPaused = true;
+    releaseAllKeys();
+    document.getElementById('pauseScreen').classList.remove('d-none');
+}
+
+function continueGame() {
+    isPaused = false;
+    document.getElementById('pauseScreen').classList.add('d-none');
+}
+
+function quitGame() {
+    continueGame();
+    stopGame();
+    releaseAllKeys();
+    document.getElementById('menu').classList.remove('d-none');
+    showMenuScreen('mainMenu');
+}
+
+// verhindert, dass eine beim Pausieren gedrückte Taste "hängen bleibt"
+function releaseAllKeys() {
+    Object.keys(keyboard).forEach(key => keyboard[key] = false);
+}
+
 
 const KEY_MAP = {
     ArrowRight: 'right',
@@ -62,5 +109,14 @@ function setKey(e, isPressed) {
     if (DEBUG_KEYS && !e.repeat) console.log(e.type, action, keyboard);
 }
 
-window.addEventListener('keydown', (e) => setKey(e, true));
+const PAUSE_KEYS = ['Escape', 'Backspace'];
+
+window.addEventListener('keydown', (e) => {
+    if (PAUSE_KEYS.includes(e.key)) {
+        e.preventDefault();
+        if (!e.repeat && canTogglePause()) togglePause();
+        return;
+    }
+    setKey(e, true);
+});
 window.addEventListener('keyup', (e) => setKey(e, false));
