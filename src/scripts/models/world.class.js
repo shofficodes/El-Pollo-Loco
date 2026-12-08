@@ -21,6 +21,12 @@ class World {
         this.setWorld();
         this.checkCollisions();
         this.checkThrowObjects();
+        this.updateChiliBar();
+    }
+
+    updateChiliBar() {
+        let percentage = this.character.chiliAmmo / this.character.maxChiliAmmo * 100;
+        this.chiliBar.setPercentage(percentage);
     }
 
     checkThrowObjects() {
@@ -35,6 +41,10 @@ class World {
     }
 
     throwChili() {
+        if (this.character.chiliAmmo <= 0) return;
+        this.character.chiliAmmo--;
+        this.updateChiliBar();
+
         let throwLeft = this.character.otherDirection;
         let x = this.character.positionX + (throwLeft ? 0 : 50);
         let y = this.character.positionY + 20;

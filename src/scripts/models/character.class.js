@@ -45,6 +45,8 @@ class Character extends MovableObjects {
     world;
     speed = 5;
     deadFrame = 0;
+    chiliAmmo = 3;
+    maxChiliAmmo = 5;
 
     offset = {
         top: 9,
