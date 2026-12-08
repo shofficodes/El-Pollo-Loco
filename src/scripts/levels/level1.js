@@ -7,6 +7,7 @@ const LEVEL1_END_X = BACKGROUND_WIDTH * LEVEL1_SEGMENTS;        // so weit kann 
 const LEVEL1_CHICKENS = 3 * LEVEL1_SEGMENTS;                    // 3 Chickens pro Abschnitt
 const LEVEL1_CHILIS = Math.ceil(LEVEL1_CHICKENS * 4 / 3);       // Boden-Chilis: 4 Munition pro 3 Chickens
 const LEVEL1_CLOUDS_PER_SCREEN = 4;                             // höchstens 4 Wolken pro Bildschirm
+const LEVEL1_COINS = 10;                       // 3 Coins pro Abschnitt
 
 const BACKGROUND_LAYERS = [
     'assets/imgs/backgrounds/layers/1_sky.png',
@@ -31,7 +32,8 @@ function initLevel() {
         Clouds.spawnRandom(CLOUD_IMAGES, 0, LEVEL1_END_X - 19, LEVEL1_CLOUDS_PER_SCREEN),
         createBackgroundObjects(-1, LEVEL1_SEGMENTS),
         ThrowableObject.spawnRandom(LEVEL1_CHILIS, 200, LEVEL1_END_X - 19),
-        LEVEL1_END_X
+        LEVEL1_END_X,
+        Coin.spawnRandom(LEVEL1_COINS, 200, LEVEL1_END_X - 19)
     );
 }
 
