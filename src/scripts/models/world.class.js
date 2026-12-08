@@ -40,6 +40,7 @@ class World {
             this.throwKeyWasPressed = throwKeyPressed;
             this.thrownObjects = this.thrownObjects.filter(o => !o.isFinished);
             this.checkCollectChilis();
+            this.checkCollectCoins();
             this.checkChiliHits();
             this.removeInactiveEnemies();
             this.checkChiliRefill();
@@ -76,6 +77,17 @@ class World {
             let amount = 1 + Math.floor(Math.random() * 3);
             this.level.throwableObjects = ThrowableObject.spawnRandom(amount, 0, this.level.levelEndX);
         }
+    }
+
+    checkCollectCoins() {
+        this.level.coins.forEach((coin) => {
+            if (!this.character.isDead() && coin.canBeCollectedBy(this.character)) {
+                coin.collect();
+                this.character.coins++;
+                this.coinCounter.setCollected(this.character.coins);
+            }
+        });
+        this.level.coins = this.level.coins.filter(coin => !coin.isFinished);
     }
 
     checkCollectChilis() {

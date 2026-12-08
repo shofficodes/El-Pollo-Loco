@@ -47,6 +47,7 @@ class Character extends MovableObjects {
     deadFrame = 0;
     chiliAmmo = 3;
     maxChiliAmmo = 5;
+    coins = 0;
 
     offset = {
         top: 9,
