@@ -11,21 +11,6 @@ class MovableObjects extends DrawableObject {
         bottom: 0
     };
 
-    drawFrame(ctx) {
-        if (this instanceof Character || this instanceof Chicken || this instanceof Endboss) {
-            ctx.beginPath();
-            ctx.lineWidth = '2';
-            ctx.strokeStyle = 'blue';
-            ctx.rect(
-                this.positionX + this.offset.left,
-                this.positionY + this.offset.top,
-                this.width - this.offset.left - this.offset.right,
-                this.height - this.offset.top - this.offset.bottom
-            );
-            ctx.stroke();
-        }
-    }
-
     isColliding(movableObject) {
         return this.positionX + this.width - this.offset.right > movableObject.positionX + movableObject.offset.left &&
             this.positionY + this.height - this.offset.bottom > movableObject.positionY + movableObject.offset.top &&

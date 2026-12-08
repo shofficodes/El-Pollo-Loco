@@ -7,6 +7,7 @@ class World {
     canvas;
     keyboard; 
     camera_x = 0;
+    statusBar = new StatusBar();
 
     constructor(canvas, keyboard) {
         this.canvas = canvas;
@@ -22,6 +23,7 @@ class World {
             this.level.enemies.forEach((enemy) => {
                 if (this.character.isColliding(enemy)) {
                     this.character.hit();
+                    this.statusBar.setPercentage(this.character.hp);
                 }
             });
         }, 200);
@@ -42,6 +44,7 @@ class World {
         this.addObjectsToMap(this.level.clouds);
 
         this.ctx.translate(-this.camera_x, 0);
+        this.addToMap(this.statusBar);
 
         let self = this;
         requestAnimationFrame(function() {
