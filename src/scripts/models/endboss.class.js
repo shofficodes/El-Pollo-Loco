@@ -4,6 +4,7 @@ class Endboss extends MovableObjects {
 
     positionY = 200;
     positionX = 720;
+    hp = 3;
 
     offset = {
         top: 0,

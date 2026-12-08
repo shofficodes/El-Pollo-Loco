@@ -38,7 +38,19 @@ class World {
             this.throwKeyWasPressed = throwKeyPressed;
             this.thrownObjects = this.thrownObjects.filter(o => !o.isFinished);
             this.checkCollectChilis();
+            this.checkChiliHits();
         }, 1000 / 60);
+    }
+
+    checkChiliHits() {
+        this.thrownObjects.forEach((chili) => {
+            this.level.enemies.forEach((enemy) => {
+                if (chili.canHit(enemy)) {
+                    chili.hitEnemy(enemy);
+                }
+            });
+        });
+        this.level.enemies = this.level.enemies.filter(enemy => !enemy.isDead());
     }
 
     checkCollectChilis() {

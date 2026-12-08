@@ -8,6 +8,8 @@ class Chicken extends MovableObjects {
         'assets/imgs/enemies/chicken/chicken_normal/6.png'
     ];
 
+    hp = 1;
+
     offset = {
         top: 16,
         left: 6,

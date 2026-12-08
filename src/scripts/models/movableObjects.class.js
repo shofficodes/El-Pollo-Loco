@@ -52,8 +52,8 @@ class MovableObjects extends DrawableObject {
         this.speedY = 30;
     }
 
-    hit() {
-        this.hp -= 10;
+    hit(damage = 10) {
+        this.hp -= damage;
         if (this.hp < 0) {
             this.hp = 0;
         } else {

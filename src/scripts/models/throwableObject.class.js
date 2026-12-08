@@ -17,6 +17,8 @@ class ThrowableObject extends MovableObjects {
     groundY = 390;         // Höhe, auf der die Chili aufschlägt
     animationFps = 15;     // Geschwindigkeit von Rotation und Splash
     splashSize = 120;      // Größe der Splash-Animation
+    flightOffset = 10;     // Hitbox-Rand der fliegenden Chili
+    splashOffset = 15;     // Hitbox-Rand des Splashs
 
     rotationImages = [
         'assets/imgs/throwable/rotation/rotation_1.png',
@@ -38,6 +40,7 @@ class ThrowableObject extends MovableObjects {
     isSplashing = false;
     isFinished = false;
     splashFrame = 0;
+    hitEnemies = [];
     flightIntervalId;
     animationIntervalId;
 
@@ -54,6 +57,7 @@ class ThrowableObject extends MovableObjects {
         this.img = this.imageCache[this.rotationImages[0]];
 
         this.otherDirection = throwLeft;
+        this.setOffset(this.flightOffset);
         this.speedY = this.throwSpeedY;
         this.isFlying = true;
 
@@ -85,6 +89,24 @@ class ThrowableObject extends MovableObjects {
         this.height = this.splashSize;
         this.positionX = centerX - this.width / 2;
         this.positionY = bottomY - this.height * 0.75;
+        this.setOffset(this.splashOffset);
+    }
+
+    setOffset(size) {
+        this.offset = { top: size, left: size, right: size, bottom: size };
+    }
+
+    canHit(enemy) {
+        let isActive = this.isFlying || this.isSplashing;
+        return isActive && !this.hitEnemies.includes(enemy) && this.isColliding(enemy);
+    }
+
+    hitEnemy(enemy) {
+        if (this.isFlying) {
+            this.startSplash();
+        }
+        this.hitEnemies.push(enemy);
+        enemy.hit(1);
     }
 
     updateAnimation() {
