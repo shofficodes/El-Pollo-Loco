@@ -15,11 +15,23 @@ class Clouds extends MovableObjects {
         setStoppableInterval(() => this.moveLeft(), 1000 / 60);
     }
 
-    static spawnRandom(paths, minX, maxX) {
+    // setzt so viele Wolken wie in den Bereich passen, maximal maxPerScreen pro Bildschirm
+    static spawnRandom(paths, minX, maxX, maxPerScreen) {
         let cloudWidth = 120;
+        let screenWidth = 720;
         let minDistance = cloudWidth * 0.75;
-        let freeSpace = (maxX - minX) - (paths.length - 1) * minDistance;
-        let offsets = paths.map(() => Math.random() * freeSpace).sort((a, b) => a - b);
-        return paths.map((path, i) => new Clouds(path, minX + offsets[i] + i * minDistance));
+        let screenDistance = screenWidth + cloudWidth;
+        let positions = [];
+        let x = minX + Math.random() * cloudWidth;
+        while (x <= maxX) {
+            positions.push(x);
+            let next = x + minDistance + Math.random() * cloudWidth * 3;
+            let cloudOneScreenBack = positions[positions.length - maxPerScreen];
+            if (cloudOneScreenBack !== undefined) {
+                next = Math.max(next, cloudOneScreenBack + screenDistance);
+            }
+            x = next;
+        }
+        return positions.map((x, i) => new Clouds(paths[i % paths.length], x));
     }
 }

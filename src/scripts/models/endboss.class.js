@@ -3,7 +3,6 @@ class Endboss extends MovableObjects {
     width = 250;
 
     positionY = 200;
-    positionX = 720;
     hp = 3;
 
     offset = {
@@ -22,8 +21,10 @@ class Endboss extends MovableObjects {
         'assets/imgs/enemies/endboss/walk/6.png'
     ];
 
-    constructor() {
+    constructor(x) {
         super().loadImage(this.endbossImages[0]);
+
+        this.positionX = x;
 
         this.loadImages(this.endbossImages);
 

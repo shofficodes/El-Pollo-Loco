@@ -3,12 +3,13 @@ class Level {
     clouds;
     backgroundObjects;
     throwableObjects;
-    levelEndX = 719;
+    levelEndX;
 
-    constructor(enemies, clouds, backgroundObjects, throwableObjects) {
+    constructor(enemies, clouds, backgroundObjects, throwableObjects, levelEndX) {
         this.enemies = enemies;
         this.clouds = clouds;
         this.backgroundObjects = backgroundObjects;
         this.throwableObjects = throwableObjects;
+        this.levelEndX = levelEndX;
     }
 }

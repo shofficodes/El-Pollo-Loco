@@ -1,47 +1,48 @@
 let level1;
 
+// --- Level-1-Einstellungen (zum Optimieren) ---
+const BACKGROUND_WIDTH = 719;                                   // Breite eines Hintergrund-Abschnitts
+const LEVEL1_SEGMENTS = 6;                                      // Levellänge in Hintergrund-Abschnitten
+const LEVEL1_END_X = BACKGROUND_WIDTH * LEVEL1_SEGMENTS;        // so weit kann der Character laufen
+const LEVEL1_CHICKENS = 3 * LEVEL1_SEGMENTS;                    // 3 Chickens pro Abschnitt
+const LEVEL1_CHILIS = Math.ceil(LEVEL1_CHICKENS * 4 / 3);       // Boden-Chilis: 4 Munition pro 3 Chickens
+const LEVEL1_CLOUDS_PER_SCREEN = 4;                             // höchstens 4 Wolken pro Bildschirm
+
+const BACKGROUND_LAYERS = [
+    'assets/imgs/backgrounds/layers/1_sky.png',
+    'assets/imgs/backgrounds/layers/2_mountains_far.png',
+    'assets/imgs/backgrounds/layers/3_mesas_mid.png',
+    'assets/imgs/backgrounds/layers/4_dunes_near.png',
+    'assets/imgs/backgrounds/layers/5_ground.png'
+];
+
+const CLOUD_IMAGES = [
+    'assets/imgs/backgrounds/clouds/cloud_1.png',
+    'assets/imgs/backgrounds/clouds/cloud_2.png',
+    'assets/imgs/backgrounds/clouds/cloud_3.png'
+];
+
 function initLevel() {
     level1 = new Level(
         [
-            ...Chicken.spawnRandom(3, 200, 700),
-            new Endboss()
+            ...Chicken.spawnRandom(LEVEL1_CHICKENS, 200, LEVEL1_END_X - 19),
+            new Endboss(LEVEL1_END_X + 1)
         ],
-        Clouds.spawnRandom([
-            'assets/imgs/backgrounds/clouds/cloud_1.png',
-            'assets/imgs/backgrounds/clouds/cloud_2.png',
-            'assets/imgs/backgrounds/clouds/cloud_3.png'
-        ], 0, 700),
-        [
-            new BackgroundObject('assets/imgs/backgrounds/layers/1_sky.png', -719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains_far.png', -719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/3_mesas_mid.png', -719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/4_dunes_near.png', -719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/5_ground.png', -719, 0),
-
-            new BackgroundObject('assets/imgs/backgrounds/layers/1_sky.png', 0, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains_far.png', 0, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/3_mesas_mid.png', 0, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/4_dunes_near.png', 0, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/5_ground.png', 0, 0),
-
-            new BackgroundObject('assets/imgs/backgrounds/layers/1_sky.png', 719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains_far.png', 719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/3_mesas_mid.png', 719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/4_dunes_near.png', 719, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/5_ground.png', 719, 0),
-
-            new BackgroundObject('assets/imgs/backgrounds/layers/1_sky.png', 719 * 2, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains_far.png', 719 * 2, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/3_mesas_mid.png', 719 * 2, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/4_dunes_near.png', 719 * 2, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/5_ground.png', 719 * 2, 0),
-
-            new BackgroundObject('assets/imgs/backgrounds/layers/1_sky.png', 719 * 3, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/2_mountains_far.png', 719 * 3, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/3_mesas_mid.png', 719 * 3, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/4_dunes_near.png', 719 * 3, 0),
-            new BackgroundObject('assets/imgs/backgrounds/layers/5_ground.png', 719 * 3, 0)
-        ],
-        ThrowableObject.spawnRandom(5, 200, 700)
+        Clouds.spawnRandom(CLOUD_IMAGES, 0, LEVEL1_END_X - 19, LEVEL1_CLOUDS_PER_SCREEN),
+        createBackgroundObjects(-1, LEVEL1_SEGMENTS),
+        ThrowableObject.spawnRandom(LEVEL1_CHILIS, 200, LEVEL1_END_X - 19),
+        LEVEL1_END_X
     );
 }
+
+// legt alle 5 Ebenen für jeden Abschnitt von firstSegment bis lastSegment nebeneinander
+function createBackgroundObjects(firstSegment, lastSegment) {
+    let backgroundObjects = [];
+    for (let i = firstSegment; i <= lastSegment; i++) {
+        BACKGROUND_LAYERS.forEach(path => {
+            backgroundObjects.push(new BackgroundObject(path, BACKGROUND_WIDTH * i, 0));
+        });
+    }
+    return backgroundObjects;
+}
+
