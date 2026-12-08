@@ -12,6 +12,7 @@ function init() {
 function setStoppableInterval(fn, time) {
     let id = setInterval(fn, time);
     intervalIds.push(id);
+    return id;
 }
 
 function stopGame() {
@@ -37,7 +38,9 @@ const KEY_MAP = {
     ArrowLeft: 'left',
     ArrowUp: 'up',
     ArrowDown: 'down',
-    ' ': 'space'
+    ' ': 'space',
+    d: 'd',
+    D: 'd'
 };
 
 let DEBUG_KEYS = false;

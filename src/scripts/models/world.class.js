@@ -10,6 +10,8 @@ class World {
     animationFrameId;
     statusBar = new StatusBar();
     chiliBar = new ChiliStatusBar();
+    thrownObjects = [];
+    throwKeyWasPressed = false;
 
     constructor(canvas, keyboard) {
         this.canvas = canvas;
@@ -18,6 +20,27 @@ class World {
         this.draw();
         this.setWorld();
         this.checkCollisions();
+        this.checkThrowObjects();
+    }
+
+    checkThrowObjects() {
+        setStoppableInterval(() => {
+            let throwKeyPressed = this.keyboard.d;
+            if (throwKeyPressed && !this.throwKeyWasPressed && !this.character.isDead()) {
+                this.throwChili();
+            }
+            this.throwKeyWasPressed = throwKeyPressed;
+            this.thrownObjects = this.thrownObjects.filter(o => !o.isFinished);
+        }, 1000 / 60);
+    }
+
+    throwChili() {
+        let throwLeft = this.character.otherDirection;
+        let x = this.character.positionX + (throwLeft ? 0 : 50);
+        let y = this.character.positionY + 20;
+        let chili = new ThrowableObject(x, y);
+        chili.throw(throwLeft);
+        this.thrownObjects.push(chili);
     }
 
     checkCollisions() {
@@ -44,6 +67,7 @@ class World {
         this.addObjectsToMap(this.level.throwableObjects);
         this.addToMap(this.character);
         this.addObjectsToMap(this.level.enemies);
+        this.addObjectsToMap(this.thrownObjects);
         this.addObjectsToMap(this.level.clouds);
 
         this.ctx.translate(-this.camera_x, 0);
