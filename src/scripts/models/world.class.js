@@ -21,8 +21,7 @@ class World {
         setInterval(() => {
             this.level.enemies.forEach((enemy) => {
                 if (this.character.isColliding(enemy)) {
-                    this.character.hp -= 2;
-                    console.log('Character HP: ' + this.character.hp);
+                    this.character.hit();
                 }
             });
         }, 200);

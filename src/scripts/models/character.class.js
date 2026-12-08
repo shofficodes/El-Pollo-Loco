@@ -44,6 +44,7 @@ class Character extends MovableObjects {
 
     world;
     speed = 5;
+    deadFrame = 0;
 
     offset = {
         top: 9,
@@ -54,6 +55,7 @@ class Character extends MovableObjects {
 
     animate() {
         setInterval(() => {
+            if (this.isDead()) return;
             if (this.world.keyboard.left && this.positionX > 0) {
                 this.moveLeft();
                 this.otherDirection = true;
@@ -63,7 +65,7 @@ class Character extends MovableObjects {
                 this.otherDirection = false;
             }
             if (this.world.keyboard.up || this.world.keyboard.space) {
-                if(this.isAboveGround() == false) {
+                if (this.isAboveGround() == false) {
                     this.jump();
                 }
             }
@@ -71,7 +73,12 @@ class Character extends MovableObjects {
         }, 1000 / 60);
 
         setInterval(() => {
-            if (this.isAboveGround()) {
+            if (this.isDead()) {
+                this.playDeadAnimation();
+            } else if (this.isHurt()) {
+                this.playAnimation(this.characterImgsHurt);
+            }
+            else if (this.isAboveGround()) {
                 this.playAnimation(this.characterImgsJump);
             } else {
                 if (this.world.keyboard.right || this.world.keyboard.left) {
@@ -79,5 +86,12 @@ class Character extends MovableObjects {
                 }
             }
         }, 1000 / 9);
+    }
+
+    playDeadAnimation() {
+        if (this.deadFrame < this.characterImgsDead.length) {
+            this.img = this.imageCache[this.characterImgsDead[this.deadFrame]];
+            this.deadFrame++;
+        }
     }
 }

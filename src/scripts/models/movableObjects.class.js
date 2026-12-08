@@ -89,4 +89,23 @@ class MovableObjects {
     jump() {
         this.speedY = 30;
     }
+
+    hit() {
+        this.hp -= 10;
+        if (this.hp < 0) {
+            this.hp = 0;
+        } else {
+            this.lastHit = new Date().getTime();
+        }
+    }
+
+    isDead() {
+        return this.hp == 0;
+    }
+
+    isHurt() {
+        let timepassed = new Date().getTime() - this.lastHit;
+        timepassed = timepassed / 500;
+        return timepassed < 1;
+    }
 }
