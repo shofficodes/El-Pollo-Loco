@@ -176,7 +176,6 @@ class World {
         let x = this.character.positionX + (throwLeft ? 0 : 50);
         let y = this.character.positionY + 20;
         let chili = new ThrowableObject(x, y);
-        chili.setWeapon(getEquippedItem('weapon'));
         chili.throw(throwLeft);
         this.thrownObjects.push(chili);
     }

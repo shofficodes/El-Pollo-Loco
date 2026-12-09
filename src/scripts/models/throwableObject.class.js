@@ -49,12 +49,14 @@ class ThrowableObject extends MovableObjects {
 
         this.positionX = x;
         this.positionY = y;
+        this.setWeapon(getEquippedItem('weapon'));   // auch die Chilis am Boden zeigen die ausgewählte Waffe
     }
 
-    // übernimmt Farbe und ggf. eigenes Wurfbild der im Shop ausgewählten Waffe
+    // übernimmt Farbe und ggf. eigenes Bild (am Boden und im Flug) der im Shop ausgewählten Waffe
     setWeapon(weapon) {
         this.filter = weapon.filter;
         if (weapon.throwImg) {
+            this.loadImage(weapon.throwImg);
             this.rotationImages = [weapon.throwImg];
         }
     }
