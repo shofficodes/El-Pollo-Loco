@@ -6,7 +6,8 @@ const CHAPTERS = [
 ];
 
 // id wird zum Speichern der Freischaltung genutzt, darf sich also nicht mehr ändern
-// filter färbt den Standard-Character als Platzhalter um, bis es eigene Sprites gibt
+// filter färbt den Standard-Character als Platzhalter um, bis es eigene Sprites gibt (gilt auch im Spiel)
+// throwImg ersetzt im Spiel die Chili-Rotation durch ein eigenes Bild
 const SHOP_CHARACTERS = [
     { id: 'pepe', name: 'Pepe', price: 0, img: 'assets/imgs/character/walk/walk_1.png', filter: 'none', owned: true },
     { id: 'rosa', name: 'Rosa', price: 25, img: 'assets/imgs/character/walk/walk_1.png', filter: 'hue-rotate(120deg)', owned: false },
@@ -17,5 +18,8 @@ const SHOP_CHARACTERS = [
 const SHOP_WEAPONS = [
     { id: 'chili', name: 'Chili', price: 0, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'none', owned: true },
     { id: 'jalapeno', name: 'Jalapeño', price: 30, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'hue-rotate(100deg)', owned: false },
-    { id: 'kaktus', name: 'Kaktus', price: 60, img: 'assets/imgs/backgrounds/objects/cactus_small.png', filter: 'none', owned: false }
+    { id: 'kaktus', name: 'Kaktus', price: 60, img: 'assets/imgs/backgrounds/objects/cactus_small.png', throwImg: 'assets/imgs/backgrounds/objects/cactus_small.png', filter: 'none', owned: false }
 ];
+
+// Standard-Gegenstände, solange nichts anderes ausgewählt ist
+const DEFAULT_EQUIPPED_ITEMS = { character: 'pepe', weapon: 'chili' };

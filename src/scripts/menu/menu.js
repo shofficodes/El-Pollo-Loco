@@ -96,7 +96,35 @@ function canAfford(item) {
     return getCoinBalance() >= item.price;
 }
 
-// schaltet den Gegenstand nur frei (optisch), ausgewählt wird er im Spiel noch nicht
+function getShopItems(type) {
+    return type == 'character' ? SHOP_CHARACTERS : SHOP_WEAPONS;
+}
+
+function getShopItemType(item) {
+    return SHOP_CHARACTERS.includes(item) ? 'character' : 'weapon';
+}
+
+// liefert den ausgewählten Gegenstand, fällt auf den Standard zurück, falls nichts (Gültiges) gespeichert ist
+function getEquippedItem(type) {
+    let items = getShopItems(type);
+    let equippedId = loadEquippedItemId(type) || DEFAULT_EQUIPPED_ITEMS[type];
+    let item = items.find(shopItem => shopItem.id == equippedId);
+    return item && isItemOwned(item) ? item : items.find(shopItem => shopItem.id == DEFAULT_EQUIPPED_ITEMS[type]);
+}
+
+function isItemEquipped(item) {
+    return getEquippedItem(getShopItemType(item)) == item;
+}
+
+function equipItem(itemId) {
+    let item = [...SHOP_CHARACTERS, ...SHOP_WEAPONS].find(shopItem => shopItem.id == itemId);
+    if (!isItemOwned(item)) return;
+    saveEquippedItem(getShopItemType(item), itemId);
+    justUnlockedItemId = null;
+    renderShop();
+}
+
+// schaltet den Gegenstand frei, nach der Meldung "Freigeschaltet" erscheint der Auswählen-Button
 function unlockItem(itemId) {
     let item = [...SHOP_CHARACTERS, ...SHOP_WEAPONS].find(shopItem => shopItem.id == itemId);
     if (isItemOwned(item) || !canAfford(item)) return;
@@ -104,7 +132,10 @@ function unlockItem(itemId) {
     justUnlockedItemId = itemId;
     renderShop();
     setTimeout(() => {
-        if (justUnlockedItemId == itemId) justUnlockedItemId = null;
+        if (justUnlockedItemId == itemId) {
+            justUnlockedItemId = null;
+            renderShop();
+        }
     }, UNLOCKED_MESSAGE_DURATION);
 }
 

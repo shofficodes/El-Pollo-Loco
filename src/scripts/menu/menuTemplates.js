@@ -45,16 +45,17 @@ function shopItemTemplate(item) {
         </div>`;
 }
 
-// Standard-Gegenstand: Ausgerüstet, gerade gekauft: kurz Freigeschaltet, sonst Kauf-Button (grau, wenn zu teuer)
+// ausgewählt: Ausgerüstet, gerade gekauft: kurz Freigeschaltet, freigeschaltet: Auswählen-Button,
+// sonst Kauf-Button (grau, wenn zu teuer)
 function shopActionTemplate(item) {
-    if (item.owned) {
+    if (isItemEquipped(item)) {
         return `<span class="shop-owned">${t('equipped')}</span>`;
     }
     if (isItemOwned(item) && item.id == justUnlockedItemId) {
         return `<span class="shop-owned shop-unlocked">${t('unlocked')}</span>`;
     }
     if (isItemOwned(item)) {
-        return `<span class="shop-owned"></span>`;   // leer, hält nur den Platz frei
+        return `<button class="shop-buy-btn shop-select-btn" onclick="equipItem('${item.id}')">${t('select')}</button>`;
     }
     let disabledClass = canAfford(item) ? '' : 'disabled';
     return `

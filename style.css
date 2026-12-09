@@ -400,6 +400,11 @@ canvas{
     filter: grayscale(1);
 }
 
+.shop-select-btn {
+    padding: 2px 10px;
+    font-size: 13px;
+}
+
 .shop-owned {
     font-size: 13px;
     color: #ffd23f;

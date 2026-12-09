@@ -3,12 +3,13 @@
 //   savedCoins:      { "level1": 6, "level2": 3, ... },
 //   masterCoins:     { "level1": true },
 //   completedLevels: { "level1": true },
-//   unlockedItems:   ["rosa", "jalapeno"]
+//   unlockedItems:   ["rosa", "jalapeno"],
+//   equippedItems:   { character: "rosa", weapon: "chili" }
 // }
 const STORAGE_KEY = 'pepe-and-the-chicken-chaos';
 
 function createEmptySaveData() {
-    return { savedCoins: {}, masterCoins: {}, completedLevels: {}, unlockedItems: [] };
+    return { savedCoins: {}, masterCoins: {}, completedLevels: {}, unlockedItems: [], equippedItems: {} };
 }
 
 // fehlende Bereiche werden mit leeren Werten ergänzt
@@ -78,5 +79,16 @@ function saveUnlockedItem(itemId) {
     if (!saveData.unlockedItems.includes(itemId)) {
         saveData.unlockedItems.push(itemId);
     }
+    writeSaveData(saveData);
+}
+
+// ausgewählter Charakter / ausgewählte Waffe, type ist 'character' oder 'weapon'
+function loadEquippedItemId(type) {
+    return loadSaveData().equippedItems[type];
+}
+
+function saveEquippedItem(type, itemId) {
+    let saveData = loadSaveData();
+    saveData.equippedItems[type] = itemId;
     writeSaveData(saveData);
 }

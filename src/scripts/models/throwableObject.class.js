@@ -51,6 +51,14 @@ class ThrowableObject extends MovableObjects {
         this.positionY = y;
     }
 
+    // übernimmt Farbe und ggf. eigenes Wurfbild der im Shop ausgewählten Waffe
+    setWeapon(weapon) {
+        this.filter = weapon.filter;
+        if (weapon.throwImg) {
+            this.rotationImages = [weapon.throwImg];
+        }
+    }
+
     throw(throwLeft) {
         this.loadImages(this.rotationImages);
         this.loadImages(this.splashImages);

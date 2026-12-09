@@ -37,6 +37,7 @@ class Character extends MovableObjects {
         this.loadImages(this.characterImgsJump);
         this.loadImages(this.characterImgsHurt);
         this.loadImages(this.characterImgsDead);
+        this.filter = getEquippedItem('character').filter;   // Skin aus dem Shop
         this.applyGravity();
 
         this.animate();
