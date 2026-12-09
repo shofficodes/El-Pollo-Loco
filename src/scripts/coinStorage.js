@@ -1,10 +1,29 @@
-// speichert die gesammelten Coins pro Level im localStorage des Browsers
-// Format: { "level1": 6, "level2": 3, ... }
-const COIN_STORAGE_KEY = 'pepeChickenChaos_savedCoins';
+// speichert den gesamten Spielstand in einem einzigen localStorage-Eintrag
+// Format: {
+//   savedCoins:      { "level1": 6, "level2": 3, ... },
+//   masterCoins:     { "level1": true },
+//   completedLevels: { "level1": true },
+//   unlockedItems:   ["rosa", "jalapeno"]
+// }
+const STORAGE_KEY = 'pepe-and-the-chicken-chaos';
 
+function createEmptySaveData() {
+    return { savedCoins: {}, masterCoins: {}, completedLevels: {}, unlockedItems: [] };
+}
+
+// fehlende Bereiche werden mit leeren Werten ergänzt
+function loadSaveData() {
+    let saved = localStorage.getItem(STORAGE_KEY);
+    return Object.assign(createEmptySaveData(), saved ? JSON.parse(saved) : {});
+}
+
+function writeSaveData(saveData) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+}
+
+// Coins pro Level
 function loadAllSavedCoins() {
-    let saved = localStorage.getItem(COIN_STORAGE_KEY);
-    return saved ? JSON.parse(saved) : {};
+    return loadSaveData().savedCoins;
 }
 
 function loadSavedCoins(levelId) {
@@ -13,39 +32,31 @@ function loadSavedCoins(levelId) {
 
 // überschreibt nie einen höheren Stand mit einem niedrigeren
 function saveCoins(levelId, coins) {
-    let saved = loadAllSavedCoins();
-    saved[levelId] = Math.max(saved[levelId] || 0, coins);
-    localStorage.setItem(COIN_STORAGE_KEY, JSON.stringify(saved));
+    let saveData = loadSaveData();
+    saveData.savedCoins[levelId] = Math.max(saveData.savedCoins[levelId] || 0, coins);
+    writeSaveData(saveData);
 }
 
-// MasterCoin pro Level: { "level1": true }
-const MASTER_COIN_STORAGE_KEY = 'pepeChickenChaos_masterCoins';
-
+// MasterCoin pro Level
 function hasSavedMasterCoin(levelId) {
-    let saved = localStorage.getItem(MASTER_COIN_STORAGE_KEY);
-    return saved ? JSON.parse(saved)[levelId] === true : false;
+    return loadSaveData().masterCoins[levelId] === true;
 }
 
 function saveMasterCoin(levelId) {
-    let saved = localStorage.getItem(MASTER_COIN_STORAGE_KEY);
-    let masterCoins = saved ? JSON.parse(saved) : {};
-    masterCoins[levelId] = true;
-    localStorage.setItem(MASTER_COIN_STORAGE_KEY, JSON.stringify(masterCoins));
+    let saveData = loadSaveData();
+    saveData.masterCoins[levelId] = true;
+    writeSaveData(saveData);
 }
 
-// abgeschlossene Level: { "level1": true }
-const COMPLETED_LEVELS_STORAGE_KEY = 'pepeChickenChaos_completedLevels';
-
+// abgeschlossene Level
 function isLevelCompleted(levelId) {
-    let saved = localStorage.getItem(COMPLETED_LEVELS_STORAGE_KEY);
-    return saved ? JSON.parse(saved)[levelId] === true : false;
+    return loadSaveData().completedLevels[levelId] === true;
 }
 
 function saveLevelCompleted(levelId) {
-    let saved = localStorage.getItem(COMPLETED_LEVELS_STORAGE_KEY);
-    let completedLevels = saved ? JSON.parse(saved) : {};
-    completedLevels[levelId] = true;
-    localStorage.setItem(COMPLETED_LEVELS_STORAGE_KEY, JSON.stringify(completedLevels));
+    let saveData = loadSaveData();
+    saveData.completedLevels[levelId] = true;
+    writeSaveData(saveData);
 }
 
 // Summe aller gesicherten Coins über alle Level
@@ -54,22 +65,18 @@ function getTotalCollectedCoins() {
 }
 
 function getMasterCoinCount() {
-    let saved = localStorage.getItem(MASTER_COIN_STORAGE_KEY);
-    return saved ? Object.values(JSON.parse(saved)).filter(Boolean).length : 0;
+    return Object.values(loadSaveData().masterCoins).filter(Boolean).length;
 }
 
-// freigeschaltete Shop-Gegenstände: ["rosa", "jalapeno"]
-const UNLOCKED_ITEMS_STORAGE_KEY = 'pepeChickenChaos_unlockedItems';
-
+// freigeschaltete Shop-Gegenstände
 function loadUnlockedItems() {
-    let saved = localStorage.getItem(UNLOCKED_ITEMS_STORAGE_KEY);
-    return saved ? JSON.parse(saved) : [];
+    return loadSaveData().unlockedItems;
 }
 
 function saveUnlockedItem(itemId) {
-    let unlockedItems = loadUnlockedItems();
-    if (!unlockedItems.includes(itemId)) {
-        unlockedItems.push(itemId);
+    let saveData = loadSaveData();
+    if (!saveData.unlockedItems.includes(itemId)) {
+        saveData.unlockedItems.push(itemId);
     }
-    localStorage.setItem(UNLOCKED_ITEMS_STORAGE_KEY, JSON.stringify(unlockedItems));
+    writeSaveData(saveData);
 }
