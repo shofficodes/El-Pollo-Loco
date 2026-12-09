@@ -14,6 +14,9 @@ class World {
     thrownObjects = [];
     throwKeyWasPressed = false;
     isWon = false;
+    masterCoin = null;
+    masterCoinTriggerX = null;
+    endbossX;
 
     constructor(canvas, keyboard) {
         this.canvas = canvas;
@@ -22,6 +25,7 @@ class World {
         this.draw();
         this.setWorld();
         this.restoreSavedCoins();
+        this.prepareMasterCoin();
         this.checkCollisions();
         this.checkThrowObjects();
         this.updateChiliBar();
@@ -42,6 +46,7 @@ class World {
             this.thrownObjects = this.thrownObjects.filter(o => !o.isFinished);
             this.checkCollectChilis();
             this.checkCollectCoins();
+            this.checkMasterCoinTrigger();
             this.checkChiliHits();
             this.removeInactiveEnemies();
             this.checkChiliRefill();
@@ -53,6 +58,26 @@ class World {
     restoreSavedCoins() {
         this.character.coins = loadSavedCoins(this.level.id);
         this.coinCounter.setCollected(this.character.coins);
+    }
+
+    // alle Coins schon gesichert: MasterCoin wird an einem zufälligen Punkt im Level ausgelöst
+    prepareMasterCoin() {
+        this.endbossX = this.level.enemies.find(enemy => enemy instanceof Endboss).positionX;
+        if (this.character.coins >= this.level.coinsTotal) {
+            this.masterCoinTriggerX = MasterCoin.randomTriggerX(200, this.endbossX);
+        }
+    }
+
+    checkMasterCoinTrigger() {
+        let isTriggered = this.masterCoinTriggerX !== null && this.character.positionX >= this.masterCoinTriggerX;
+        if (isTriggered && !this.masterCoin) {
+            this.spawnMasterCoin();
+        }
+    }
+
+    spawnMasterCoin() {
+        let x = MasterCoin.spawnX(this.character.positionX, this.endbossX);
+        this.masterCoin = new MasterCoin(x);
     }
 
     checkWin() {
@@ -93,6 +118,9 @@ class World {
                 coin.collect();
                 this.character.coins++;
                 this.coinCounter.setCollected(this.character.coins);
+                if (this.character.coins == this.level.coinsTotal && !this.masterCoin) {
+                    this.spawnMasterCoin();
+                }
             }
         });
         this.level.coins = this.level.coins.filter(coin => !coin.isFinished);
@@ -146,6 +174,9 @@ class World {
         this.addObjectsToMap(this.level.backgroundObjects);
         this.addObjectsToMap(this.level.throwableObjects);
         this.addObjectsToMap(this.level.coins);
+        if (this.masterCoin) {
+            this.addToMap(this.masterCoin);
+        }
         this.addToMap(this.character);
         this.addObjectsToMap(this.level.enemies);
         this.addObjectsToMap(this.thrownObjects);
