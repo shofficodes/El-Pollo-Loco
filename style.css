@@ -70,9 +70,15 @@ canvas{
     box-shadow: none;
 }
 
+/* zwei gleich breite Buttons nebeneinander, Next Level darunter über die volle Breite */
 .end-screen-buttons {
-    display: flex;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.end-screen-buttons .next-btn {
+    grid-column: 1 / -1;
 }
 
 .you-win {

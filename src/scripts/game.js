@@ -89,6 +89,12 @@ function quitGame() {
     showMenuScreen('mainMenu');
 }
 
+// vom You-Win-Screen zurück ins Hauptmenü
+function backToMenu() {
+    document.getElementById('youWinScreen').classList.add('d-none');
+    quitGame();
+}
+
 // verhindert, dass eine beim Pausieren gedrückte Taste "hängen bleibt"
 function releaseAllKeys() {
     Object.keys(keyboard).forEach(key => keyboard[key] = false);

@@ -32,6 +32,7 @@ const TRANSLATIONS = {
         pause: 'Pause',
         continue: 'Weiter',
         retry: 'Neustart',
+        menu: 'Menü',
         quit: 'Beenden'
     },
     en: {
@@ -66,6 +67,7 @@ const TRANSLATIONS = {
         pause: 'Pause',
         continue: 'Continue',
         retry: 'Retry',
+        menu: 'Menu',
         quit: 'Quit'
     }
 };
