@@ -55,6 +55,12 @@ class World {
         }, 1000 / 60);
     }
 
+    // nach dem Sieg liest die Welt nur noch eine leere Tastatur: kein Laufen, Springen oder Werfen mehr,
+    // die Welt selbst (Animationen, Wolken) läuft weiter
+    disableControls() {
+        this.keyboard = new Keyboard();
+    }
+
     // startet mit den Coins, die in diesem Level schon gesichert wurden
     restoreSavedCoins() {
         this.character.coins = loadSavedCoins(this.level.id);
@@ -101,6 +107,7 @@ class World {
         let bossLeft = this.level.enemies.some(enemy => enemy instanceof Endboss);
         if (!bossLeft && !this.isWon && !this.character.isDead()) {
             this.isWon = true;
+            this.disableControls();
             let isFirstWin = !isLevelCompleted(this.level.id);
             saveLevelCompleted(this.level.id);
             saveCoins(this.level.id, this.character.coins);
