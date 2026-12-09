@@ -75,6 +75,12 @@ function continueGame() {
     document.getElementById('pauseScreen').classList.add('d-none');
 }
 
+// startet das aktuelle Level neu, ohne etwas zu speichern
+function retryFromPause() {
+    continueGame();
+    restartGame();
+}
+
 function quitGame() {
     continueGame();
     stopGame();
