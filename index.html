@@ -40,13 +40,15 @@
     <script src="src/scripts/menu/menu.js"></script>
     
     <script src="src/scripts/game.js"></script>
+    <script src="src/scripts/responsive.js"></script>
 
     <title>Pepe &amp; the Chicken Chaos</title>
 </head>
 <body onload="initMenu()">
     <h1>Pepe &amp; the Chicken Chaos</h1>
 
-    <div class="game-container">
+    <div id="gameFrame" class="game-frame">
+    <div id="gameContainer" class="game-container">
         <canvas id="canvas" width="720" height="480"></canvas>
 
         <div id="menu" class="menu">
@@ -192,6 +194,7 @@
                 <button class="retry-btn pause-btn next-btn" onclick="closeChapterDialog()" data-i18n="continue">Weiter</button>
             </div>
         </div>
+    </div>
     </div>
 </body>
 </html>
