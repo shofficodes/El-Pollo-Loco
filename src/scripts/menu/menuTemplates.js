@@ -46,7 +46,7 @@ function shopItemTemplate(item) {
 }
 
 // ausgewählt: Ausgerüstet, gerade gekauft: kurz Freigeschaltet, freigeschaltet: Auswählen-Button,
-// sonst Kauf-Button (grau, wenn zu teuer)
+// zu wenig MasterCoins: Fortschritt statt Preis, sonst Kauf-Button (grau, wenn zu teuer)
 function shopActionTemplate(item) {
     if (isItemEquipped(item)) {
         return `<span class="shop-owned">${t('equipped')}</span>`;
@@ -57,9 +57,22 @@ function shopActionTemplate(item) {
     if (isItemOwned(item)) {
         return `<button class="shop-buy-btn shop-select-btn" onclick="equipItem('${item.id}')">${t('select')}</button>`;
     }
+    if (!isItemAvailable(item)) {
+        return shopLockedTemplate(item);
+    }
     let disabledClass = canAfford(item) ? '' : 'disabled';
     return `
         <button class="shop-buy-btn ${disabledClass}" onclick="unlockItem('${item.id}')">
             <img src="assets/imgs/coin/spin/coin_1.png" alt="">${item.price}
         </button>`;
+}
+
+// noch gesperrt: zeigt gesammelte/benötigte MasterCoins statt des Preises
+function shopLockedTemplate(item) {
+    let collected = Math.min(getMasterCoinCount(), item.requiredMasterCoins);
+    return `
+        <span class="shop-locked">
+            ${collected}/${item.requiredMasterCoins}
+            <img src="assets/imgs/coin_complete/spin/coin_1.png" alt="">
+        </span>`;
 }

@@ -101,6 +101,11 @@ function isItemOwned(item) {
     return item.owned || loadUnlockedItems().includes(item.id);
 }
 
+// genug MasterCoins gesammelt, damit der Gegenstand im Shop kaufbar ist
+function isItemAvailable(item) {
+    return getMasterCoinCount() >= (item.requiredMasterCoins || 0);
+}
+
 function canAfford(item) {
     return getCoinBalance() >= item.price;
 }
@@ -136,7 +141,7 @@ function equipItem(itemId) {
 // schaltet den Gegenstand frei, nach der Meldung "Freigeschaltet" erscheint der Auswählen-Button
 function unlockItem(itemId) {
     let item = [...SHOP_CHARACTERS, ...SHOP_WEAPONS].find(shopItem => shopItem.id == itemId);
-    if (isItemOwned(item) || !canAfford(item)) return;
+    if (isItemOwned(item) || !isItemAvailable(item) || !canAfford(item)) return;
     saveUnlockedItem(itemId);
     justUnlockedItemId = itemId;
     renderShop();

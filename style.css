@@ -405,6 +405,25 @@ canvas{
     font-size: 13px;
 }
 
+/* gesperrt bis genug MasterCoins gesammelt sind, gleiche Größe wie der Kauf-Button */
+.shop-locked {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px 0 10px;
+    font-size: 16px;
+    color: #8a8a9a;
+    background-color: #464654;
+    border: 3px solid #3b1f0e;
+    cursor: not-allowed;
+}
+
+.shop-locked img {
+    width: 28px;
+    height: 28px;
+    image-rendering: pixelated;
+}
+
 .shop-owned {
     font-size: 13px;
     color: #ffd23f;
