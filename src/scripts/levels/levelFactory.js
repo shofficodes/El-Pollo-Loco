@@ -26,7 +26,10 @@ const CLOUD_FILES = [
 ];
 
 // Reihenfolge = Levelnummer (Index 0 = Level 1)
-const LEVEL_CONFIGS = [LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG, LEVEL4_CONFIG];
+const LEVEL_CONFIGS = [
+    LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG, LEVEL4_CONFIG,   // Kapitel 1: Die Wüste
+    LEVEL5_CONFIG, LEVEL6_CONFIG, LEVEL7_CONFIG, LEVEL8_CONFIG    // Kapitel 2: Die Hügel
+];
 
 function hasLevel(levelNumber) {
     return levelNumber >= 1 && levelNumber <= LEVEL_CONFIGS.length;
