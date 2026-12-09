@@ -4,9 +4,10 @@ let keyboard = new Keyboard();
 let intervalIds = [];
 let isPaused = false;
 
-function init() {
+function init(levelNumber = currentLevelNumber) {
     canvas = document.getElementById("canvas");
-    initLevel();
+    currentLevelNumber = levelNumber;
+    initLevel(levelNumber);
     world = new World(canvas, keyboard);
 };
 
@@ -41,8 +42,14 @@ function restartGame() {
     init();
 }
 
+// nach dem letzten Level geht es zurück ins Menü
 function nextLevel() {
-    restartGame(); // vorerst gibt es nur ein Level
+    if (hasLevel(currentLevelNumber + 1)) {
+        currentLevelNumber++;
+        restartGame();
+    } else {
+        backToMenu();
+    }
 }
 
 function isScreenVisible(id) {

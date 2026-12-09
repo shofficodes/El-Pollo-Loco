@@ -10,12 +10,13 @@ function chapterTemplate(chapter, chapterIndex) {
         </div>`;
 }
 
-// nur Kapitel 1 Level 1 ist spielbar, alle anderen sind gesperrt
+// spielbar sind alle Level, die in LEVEL_CONFIGS angelegt sind, die anderen sind gesperrt
 function levelButtonTemplate(chapterNumber, level) {
+    let levelNumber = getLevelNumber(chapterNumber, level);
     let levelId = getLevelId(chapterNumber, level);
-    if (chapterNumber == 1 && level == 1) {
+    if (hasLevel(levelNumber)) {
         return `
-            <button class="level-btn" onclick="startGame()">
+            <button class="level-btn" onclick="startGame(${levelNumber})">
                 ${level}
                 ${levelProgressTemplate(levelId)}
             </button>`;

@@ -19,15 +19,20 @@ function showMenuScreen(screenId) {
     }
 }
 
-// Kapitel 1 Level 1 = level1, Kapitel 2 Level 1 = level5 usw.
-function getLevelId(chapterNumber, level) {
+// Kapitel 1 Level 1 = 1, Kapitel 2 Level 1 = 5 usw.
+function getLevelNumber(chapterNumber, level) {
     let levelsBefore = CHAPTERS.slice(0, chapterNumber - 1).reduce((sum, chapter) => sum + chapter.levels, 0);
-    return `level${levelsBefore + level}`;
+    return levelsBefore + level;
 }
 
-function startGame() {
+function getLevelId(chapterNumber, level) {
+    return `level${getLevelNumber(chapterNumber, level)}`;
+}
+
+// ohne Angabe startet Level 1 (Start-Button im Hauptmenü)
+function startGame(levelNumber = 1) {
     document.getElementById('menu').classList.add('d-none');
-    init();
+    init(levelNumber);
 }
 
 // liefert den Text zum Schlüssel in der aktuellen Sprache

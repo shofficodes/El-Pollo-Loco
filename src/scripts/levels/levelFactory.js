@@ -1,0 +1,67 @@
+let currentLevel;
+let currentLevelNumber = 1;
+
+// --- Level-Regeln, gelten für alle Level (zum Optimieren) ---
+const BACKGROUND_WIDTH = 719;                                   // Breite eines Hintergrund-Abschnitts
+const LEVEL_SEGMENTS = 6;                                       // Levellänge in Hintergrund-Abschnitten
+const LEVEL_END_X = BACKGROUND_WIDTH * LEVEL_SEGMENTS;          // so weit kann der Character laufen
+const LEVEL_CHICKENS = 3 * LEVEL_SEGMENTS;                      // 3 Chickens pro Abschnitt
+const LEVEL_CHILIS = Math.ceil(LEVEL_CHICKENS * 4 / 3);         // Boden-Chilis: 4 Munition pro 3 Chickens
+const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
+const LEVEL_COINS = 10;                                         // Coins im ganzen Level
+
+// Dateinamen sind in jedem Level-Ordner gleich, nur der Ordner unterscheidet sich
+const BACKGROUND_LAYER_FILES = [
+    'layers/1_sky.png',
+    'layers/2_mountains_far.png',
+    'layers/3_mesas_mid.png',
+    'layers/4_dunes_near.png',
+    'layers/5_ground.png'
+];
+
+const CLOUD_FILES = [
+    'clouds/cloud_1.png',
+    'clouds/cloud_2.png',
+    'clouds/cloud_3.png'
+];
+
+// Reihenfolge = Levelnummer (Index 0 = Level 1)
+const LEVEL_CONFIGS = [LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG, LEVEL4_CONFIG];
+
+function hasLevel(levelNumber) {
+    return levelNumber >= 1 && levelNumber <= LEVEL_CONFIGS.length;
+}
+
+function initLevel(levelNumber) {
+    currentLevel = createLevel(LEVEL_CONFIGS[levelNumber - 1]);
+}
+
+function createLevel(config) {
+    let layers = BACKGROUND_LAYER_FILES.map(file => `${config.backgroundFolder}/${file}`);
+    let clouds = CLOUD_FILES.map(file => `${config.backgroundFolder}/${file}`);
+    let missingCoins = LEVEL_COINS - loadSavedCoins(config.id);   // bereits gesicherte Coins werden nicht neu gespawnt
+    return new Level(
+        [
+            ...Chicken.spawnRandom(LEVEL_CHICKENS, 200, LEVEL_END_X - 19),
+            new Endboss(LEVEL_END_X + 1)
+        ],
+        Clouds.spawnRandom(clouds, 0, LEVEL_END_X - 19, LEVEL_CLOUDS_PER_SCREEN),
+        createBackgroundObjects(layers, -1, LEVEL_SEGMENTS),
+        ThrowableObject.spawnRandom(LEVEL_CHILIS, 200, LEVEL_END_X - 19),
+        LEVEL_END_X,
+        Coin.spawnRandom(missingCoins, 200, LEVEL_END_X - 19),
+        LEVEL_COINS,
+        config.id
+    );
+}
+
+// legt alle Ebenen für jeden Abschnitt von firstSegment bis lastSegment nebeneinander
+function createBackgroundObjects(layers, firstSegment, lastSegment) {
+    let backgroundObjects = [];
+    for (let i = firstSegment; i <= lastSegment; i++) {
+        layers.forEach(path => {
+            backgroundObjects.push(new BackgroundObject(path, BACKGROUND_WIDTH * i, 0));
+        });
+    }
+    return backgroundObjects;
+}
