@@ -17,3 +17,18 @@ function saveCoins(levelId, coins) {
     saved[levelId] = Math.max(saved[levelId] || 0, coins);
     localStorage.setItem(COIN_STORAGE_KEY, JSON.stringify(saved));
 }
+
+// MasterCoin pro Level: { "level1": true }
+const MASTER_COIN_STORAGE_KEY = 'elPolloLoco_masterCoins';
+
+function hasSavedMasterCoin(levelId) {
+    let saved = localStorage.getItem(MASTER_COIN_STORAGE_KEY);
+    return saved ? JSON.parse(saved)[levelId] === true : false;
+}
+
+function saveMasterCoin(levelId) {
+    let saved = localStorage.getItem(MASTER_COIN_STORAGE_KEY);
+    let masterCoins = saved ? JSON.parse(saved) : {};
+    masterCoins[levelId] = true;
+    localStorage.setItem(MASTER_COIN_STORAGE_KEY, JSON.stringify(masterCoins));
+}

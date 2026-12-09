@@ -47,6 +47,7 @@ class World {
             this.checkCollectChilis();
             this.checkCollectCoins();
             this.checkMasterCoinTrigger();
+            this.checkCollectMasterCoin();
             this.checkChiliHits();
             this.removeInactiveEnemies();
             this.checkChiliRefill();
@@ -61,9 +62,12 @@ class World {
     }
 
     // alle Coins schon gesichert: MasterCoin wird an einem zufälligen Punkt im Level ausgelöst
+    // ist der MasterCoin schon gesichert, spawnt er gar nicht mehr
     prepareMasterCoin() {
         this.endbossX = this.level.enemies.find(enemy => enemy instanceof Endboss).positionX;
-        if (this.character.coins >= this.level.coinsTotal) {
+        this.character.hasMasterCoin = hasSavedMasterCoin(this.level.id);
+        this.coinCounter.setMasterCoin(this.character.hasMasterCoin);
+        if (this.character.coins >= this.level.coinsTotal && !this.character.hasMasterCoin) {
             this.masterCoinTriggerX = MasterCoin.randomTriggerX(200, this.endbossX);
         }
     }
@@ -72,6 +76,19 @@ class World {
         let isTriggered = this.masterCoinTriggerX !== null && this.character.positionX >= this.masterCoinTriggerX;
         if (isTriggered && !this.masterCoin) {
             this.spawnMasterCoin();
+        }
+    }
+
+    checkCollectMasterCoin() {
+        if (!this.masterCoin) return;
+        if (!this.character.isDead() && this.masterCoin.canBeCollectedBy(this.character)) {
+            this.masterCoin.collect();
+            this.character.hasMasterCoin = true;
+            this.coinCounter.setMasterCoin(true);
+        }
+        if (this.masterCoin.isFinished) {
+            this.masterCoin = null;
+            this.masterCoinTriggerX = null;
         }
     }
 
@@ -85,6 +102,9 @@ class World {
         if (!bossLeft && !this.isWon && !this.character.isDead()) {
             this.isWon = true;
             saveCoins(this.level.id, this.character.coins);
+            if (this.character.hasMasterCoin) {
+                saveMasterCoin(this.level.id);
+            }
             youWin();
         }
     }
@@ -118,7 +138,7 @@ class World {
                 coin.collect();
                 this.character.coins++;
                 this.coinCounter.setCollected(this.character.coins);
-                if (this.character.coins == this.level.coinsTotal && !this.masterCoin) {
+                if (this.character.coins == this.level.coinsTotal && !this.masterCoin && !this.character.hasMasterCoin) {
                     this.spawnMasterCoin();
                 }
             }

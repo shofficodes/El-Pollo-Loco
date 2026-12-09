@@ -48,6 +48,7 @@ class Character extends MovableObjects {
     chiliAmmo = 3;
     maxChiliAmmo = 5;
     coins = 0;
+    hasMasterCoin = false;
 
     offset = {
         top: 9,

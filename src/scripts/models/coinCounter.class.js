@@ -1,6 +1,8 @@
 class CoinCounter extends DrawableObject {
     collected = 0;
     total = 0;
+    hasMasterCoin = false;
+    masterCoinImg;
 
     // --- Anzeige-Einstellungen (zum Optimieren) ---
     fontSize = 22;
@@ -8,6 +10,7 @@ class CoinCounter extends DrawableObject {
     textColor = '#ffffff';
     outlineColor = '#222034';   // gleiche Outline-Farbe wie die Sprites
     textGap = 4;                // Abstand zwischen Coin und Text
+    masterCoinGap = 6;          // Abstand zwischen Text und MasterCoin
 
     constructor(total, positionY = 115) {
         super().loadImage('assets/imgs/coin/spin/coin_1.png');
@@ -16,11 +19,17 @@ class CoinCounter extends DrawableObject {
         this.positionY = positionY;
         this.width = 50;
         this.height = 50;
+        this.masterCoinImg = new Image();
+        this.masterCoinImg.src = 'assets/imgs/coin_complete/spin/coin_1.png';
         document.fonts.load(`${this.fontSize}px ${this.fontFamily}`);   // Schrift vorladen, sonst zeichnet das Canvas die Ersatzschrift
     }
 
     setCollected(collected) {
         this.collected = collected;
+    }
+
+    setMasterCoin(hasMasterCoin) {
+        this.hasMasterCoin = hasMasterCoin;
     }
 
     drawText(ctx) {
@@ -36,6 +45,14 @@ class CoinCounter extends DrawableObject {
         ctx.strokeText(text, x, y);
         ctx.fillStyle = this.textColor;
         ctx.fillText(text, x, y);
+        let textWidth = ctx.measureText(text).width;
         ctx.restore();
+        this.drawMasterCoin(ctx, x + textWidth + this.masterCoinGap);
+    }
+
+    // erscheint nur, wenn der MasterCoin gesammelt ist (in diesem Durchlauf oder gespeichert)
+    drawMasterCoin(ctx, x) {
+        if (!this.hasMasterCoin) return;
+        ctx.drawImage(this.masterCoinImg, x, this.positionY, this.width, this.height);
     }
 }

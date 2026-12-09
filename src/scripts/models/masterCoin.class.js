@@ -4,6 +4,14 @@ class MasterCoin extends MovableObjects {
     popScale = 1.6;            // so groß wird er kurz beim Aufploppen
     popDuration = 400;         // Dauer des Aufploppens in ms
     animationFps = 10;         // Geschwindigkeit der Drehung
+    collectFps = 15;           // Geschwindigkeit der Einsammel-Animation
+
+    offset = {
+        top: 8,
+        left: 8,
+        right: 8,
+        bottom: 8
+    };
     static SPAWN_DISTANCE = 360;           // halbe Bildschirmbreite vor dem Character
     static BOSS_DISTANCE = 3 * 50;         // mindestens 3 Coin-Breiten Abstand zum Endboss
     static SIZE = 60;
@@ -17,12 +25,26 @@ class MasterCoin extends MovableObjects {
         'assets/imgs/coin_complete/spin/coin_6.png'
     ];
 
+    collectImages = [
+        'assets/imgs/coin/collect/collect_1.png',
+        'assets/imgs/coin/collect/collect_2.png',
+        'assets/imgs/coin/collect/collect_3.png',
+        'assets/imgs/coin/collect/collect_4.png',
+        'assets/imgs/coin/collect/collect_5.png'
+    ];
+
     popTime = 0;
     popIntervalId;
+    spinIntervalId;
+    collectIntervalId;
+    isCollected = false;
+    isFinished = false;
+    collectFrame = 0;
 
     constructor(x, y = 300) {
         super().loadImage(this.spinImages[0]);
         this.loadImages(this.spinImages);
+        this.loadImages(this.collectImages);
 
         // Mittelpunkt merken, damit der Coin beim Aufploppen aus der Mitte heraus wächst
         this.centerX = x + this.size / 2;
@@ -33,7 +55,7 @@ class MasterCoin extends MovableObjects {
     }
 
     animate() {
-        setStoppableInterval(() => this.playAnimation(this.spinImages), 1000 / this.animationFps);
+        this.spinIntervalId = setStoppableInterval(() => this.playAnimation(this.spinImages), 1000 / this.animationFps);
         this.popIntervalId = setStoppableInterval(() => this.updatePop(), 1000 / 60);
     }
 
@@ -47,6 +69,29 @@ class MasterCoin extends MovableObjects {
         this.setSize(this.size * scale);
         if (progress == 1) {
             clearInterval(this.popIntervalId);
+        }
+    }
+
+    canBeCollectedBy(character) {
+        return !this.isCollected && character.isColliding(this);
+    }
+
+    // stoppt Drehung und Aufploppen und spielt die Einsammel-Animation einmal ab
+    collect() {
+        this.isCollected = true;
+        clearInterval(this.spinIntervalId);
+        clearInterval(this.popIntervalId);
+        this.setSize(this.size);
+        this.collectIntervalId = setStoppableInterval(() => this.playCollectAnimation(), 1000 / this.collectFps);
+    }
+
+    playCollectAnimation() {
+        if (this.collectFrame < this.collectImages.length) {
+            this.img = this.imageCache[this.collectImages[this.collectFrame]];
+            this.collectFrame++;
+        } else {
+            this.isFinished = true;
+            clearInterval(this.collectIntervalId);
         }
     }
 
