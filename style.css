@@ -123,11 +123,11 @@ canvas{
     color: #fff4d6;
     background-image:
         linear-gradient(rgba(40, 20, 10, 0.55), rgba(40, 20, 10, 0.55)),
-        url('assets/imgs/backgrounds/layers/5_ground.png'),
-        url('assets/imgs/backgrounds/layers/4_dunes_near.png'),
-        url('assets/imgs/backgrounds/layers/3_mesas_mid.png'),
-        url('assets/imgs/backgrounds/layers/2_mountains_far.png'),
-        url('assets/imgs/backgrounds/layers/1_sky.png');
+        url('assets/imgs/backgrounds/level1/layers/5_ground.png'),
+        url('assets/imgs/backgrounds/level1/layers/4_dunes_near.png'),
+        url('assets/imgs/backgrounds/level1/layers/3_mesas_mid.png'),
+        url('assets/imgs/backgrounds/level1/layers/2_mountains_far.png'),
+        url('assets/imgs/backgrounds/level1/layers/1_sky.png');
     background-size: cover;
     image-rendering: pixelated;
 }

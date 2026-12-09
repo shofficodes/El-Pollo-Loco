@@ -11,17 +11,17 @@ const LEVEL1_ID = 'level1';                                     // Schl√ºssel f√
 const LEVEL1_COINS = 10;                                        // Coins im ganzen Level
 
 const BACKGROUND_LAYERS = [
-    'assets/imgs/backgrounds/layers/1_sky.png',
-    'assets/imgs/backgrounds/layers/2_mountains_far.png',
-    'assets/imgs/backgrounds/layers/3_mesas_mid.png',
-    'assets/imgs/backgrounds/layers/4_dunes_near.png',
-    'assets/imgs/backgrounds/layers/5_ground.png'
+    'assets/imgs/backgrounds/level1/layers/1_sky.png',
+    'assets/imgs/backgrounds/level1/layers/2_mountains_far.png',
+    'assets/imgs/backgrounds/level1/layers/3_mesas_mid.png',
+    'assets/imgs/backgrounds/level1/layers/4_dunes_near.png',
+    'assets/imgs/backgrounds/level1/layers/5_ground.png'
 ];
 
 const CLOUD_IMAGES = [
-    'assets/imgs/backgrounds/clouds/cloud_1.png',
-    'assets/imgs/backgrounds/clouds/cloud_2.png',
-    'assets/imgs/backgrounds/clouds/cloud_3.png'
+    'assets/imgs/backgrounds/level1/clouds/cloud_1.png',
+    'assets/imgs/backgrounds/level1/clouds/cloud_2.png',
+    'assets/imgs/backgrounds/level1/clouds/cloud_3.png'
 ];
 
 function initLevel() {
