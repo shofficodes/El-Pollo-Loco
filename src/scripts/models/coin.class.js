@@ -4,8 +4,12 @@ class Coin extends MovableObjects {
 
     // --- Coin-Einstellungen (zum Optimieren) ---
     animationFps = 10;     // Geschwindigkeit der Drehung
-    minY = 220;            // höchste Position (per Sprung erreichbar)
-    maxY = 390;            // tiefste Position (knapp über dem Boden)
+    // Pepe (Hitbox ab y=359 im Stand) erreicht im Laufen nur Coins ab y≈316, im Sprung bis y≈120
+    static JUMP_MIN_Y = 200;      // Sprung-Coins: höchste Position
+    static JUMP_MAX_Y = 290;      // Sprung-Coins: tiefste Position, sicher über Pepes Kopf
+    static GROUND_MIN_Y = 330;    // Boden-Coins: im Laufen einsammelbar
+    static GROUND_MAX_Y = 390;    // knapp über dem Boden
+    static MAX_GROUND_COINS = 3;  // höchstens so viele Coins pro Level ohne Springen
     collectFps = 15;       // Geschwindigkeit der Einsammel-Animation
 
     offset = {
@@ -38,11 +42,13 @@ class Coin extends MovableObjects {
     spinIntervalId;
     collectIntervalId;
 
-    constructor(x) {
+    constructor(x, isGroundCoin = false) {
         super().loadImage(this.spinImages[0]);
 
         this.positionX = x;
-        this.positionY = this.minY + Math.random() * (this.maxY - this.minY);
+        this.positionY = isGroundCoin
+            ? Coin.randomBetween(Coin.GROUND_MIN_Y, Coin.GROUND_MAX_Y)
+            : Coin.randomBetween(Coin.JUMP_MIN_Y, Coin.JUMP_MAX_Y);
 
         this.loadImages(this.spinImages);
         this.loadImages(this.collectImages);
@@ -74,6 +80,16 @@ class Coin extends MovableObjects {
         }
     }
 
+    static randomBetween(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    // höchstens MAX_GROUND_COINS zufällig gewählte Coins liegen auf Laufhöhe, alle anderen nur per Sprung
+    static pickGroundCoinIndexes(amount) {
+        let indexes = [...Array(amount).keys()].sort(() => Math.random() - 0.5);
+        return indexes.slice(0, Math.min(Coin.MAX_GROUND_COINS, amount));
+    }
+
     // verteilt die Coins zufällig, mit mindestens einer Coin-Breite Abstand zueinander
     static spawnRandom(amount, minX, maxX) {
         let width = 50;
@@ -84,6 +100,7 @@ class Coin extends MovableObjects {
             offsets.push(Math.random() * freeSpace);
         }
         offsets.sort((a, b) => a - b);
-        return offsets.map((offset, i) => new Coin(minX + offset + i * minDistance));
+        let groundCoins = Coin.pickGroundCoinIndexes(amount);
+        return offsets.map((offset, i) => new Coin(minX + offset + i * minDistance, groundCoins.includes(i)));
     }
 }

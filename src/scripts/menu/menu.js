@@ -44,7 +44,16 @@ function isLevelUnlocked(levelNumber) {
     return levelNumber == 1 || isLevelCompleted(`level${levelNumber - 1}`);
 }
 
-// ohne Angabe startet Level 1 (Start-Button im Hauptmenü)
+// höchstes freigeschaltetes und angelegtes Level (Start-Button im Hauptmenü)
+function getHighestUnlockedLevel() {
+    let highest = 1;
+    for (let levelNumber = 1; hasLevel(levelNumber); levelNumber++) {
+        if (isLevelUnlocked(levelNumber)) highest = levelNumber;
+    }
+    return highest;
+}
+
+// ohne Angabe startet Level 1
 function startGame(levelNumber = 1) {
     document.getElementById('menu').classList.add('d-none');
     init(levelNumber);
