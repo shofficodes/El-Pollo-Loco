@@ -215,7 +215,7 @@ class World {
         if (!this.statusBar.isHiddenByBlink()) {
             this.addToMap(this.statusBar);
         }
-        this.addToMap(this.chiliBar);
+        this.chiliBar.draw(this.ctx);   // eigenes Zeichnen: Icon zeigt die ausgewählte Waffe
         this.addToMap(this.coinCounter);
         this.coinCounter.drawText(this.ctx);
 
