@@ -101,6 +101,7 @@ class World {
         let bossLeft = this.level.enemies.some(enemy => enemy instanceof Endboss);
         if (!bossLeft && !this.isWon && !this.character.isDead()) {
             this.isWon = true;
+            saveLevelCompleted(this.level.id);
             saveCoins(this.level.id, this.character.coins);
             if (this.character.hasMasterCoin) {
                 saveMasterCoin(this.level.id);

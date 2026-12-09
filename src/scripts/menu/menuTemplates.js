@@ -12,10 +12,27 @@ function chapterTemplate(chapter, chapterIndex) {
 
 // nur Kapitel 1 Level 1 ist spielbar, alle anderen sind gesperrt
 function levelButtonTemplate(chapterNumber, level) {
+    let levelId = getLevelId(chapterNumber, level);
     if (chapterNumber == 1 && level == 1) {
-        return `<button class="level-btn" onclick="startGame()">${level}</button>`;
+        return `
+            <button class="level-btn" onclick="startGame()">
+                ${level}
+                ${levelProgressTemplate(levelId)}
+            </button>`;
     }
     return `<button class="level-btn locked">${level}</button>`;
+}
+
+// Haken für abgeschlossen, MasterCoin oben rechts, wenn er gesammelt ist
+function levelProgressTemplate(levelId) {
+    let html = '';
+    if (isLevelCompleted(levelId)) {
+        html += `<img class="level-check" src="assets/imgs/ui/icons/check.png" alt="">`;
+    }
+    if (hasSavedMasterCoin(levelId)) {
+        html += `<img class="level-master-coin" src="assets/imgs/coin_complete/spin/coin_1.png" alt="">`;
+    }
+    return html;
 }
 
 function shopItemTemplate(item) {

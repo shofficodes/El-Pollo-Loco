@@ -247,6 +247,7 @@ canvas{
 }
 
 .level-btn {
+    position: relative;
     width: 56px;
     height: 48px;
     font-size: 22px;
@@ -259,6 +260,25 @@ canvas{
 
 .level-btn:hover {
     background-color: #f08f4a;
+}
+
+.level-check {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 36px;
+    opacity: 0.35;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.level-master-coin {
+    position: absolute;
+    top: -18px;
+    right: -18px;
+    width: 38px;
+    image-rendering: pixelated;
+    pointer-events: none;
 }
 
 .level-btn.locked {

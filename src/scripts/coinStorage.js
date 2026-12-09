@@ -32,3 +32,18 @@ function saveMasterCoin(levelId) {
     masterCoins[levelId] = true;
     localStorage.setItem(MASTER_COIN_STORAGE_KEY, JSON.stringify(masterCoins));
 }
+
+// abgeschlossene Level: { "level1": true }
+const COMPLETED_LEVELS_STORAGE_KEY = 'elPolloLoco_completedLevels';
+
+function isLevelCompleted(levelId) {
+    let saved = localStorage.getItem(COMPLETED_LEVELS_STORAGE_KEY);
+    return saved ? JSON.parse(saved)[levelId] === true : false;
+}
+
+function saveLevelCompleted(levelId) {
+    let saved = localStorage.getItem(COMPLETED_LEVELS_STORAGE_KEY);
+    let completedLevels = saved ? JSON.parse(saved) : {};
+    completedLevels[levelId] = true;
+    localStorage.setItem(COMPLETED_LEVELS_STORAGE_KEY, JSON.stringify(completedLevels));
+}

@@ -9,6 +9,15 @@ function initMenu() {
 function showMenuScreen(screenId) {
     document.querySelectorAll('.menu-screen').forEach(screen => screen.classList.add('d-none'));
     document.getElementById(screenId).classList.remove('d-none');
+    if (screenId == 'levelMenu') {
+        renderLevelMenu();   // neu zeichnen, damit Haken und MasterCoins aktuell sind
+    }
+}
+
+// Kapitel 1 Level 1 = level1, Kapitel 2 Level 1 = level5 usw.
+function getLevelId(chapterNumber, level) {
+    let levelsBefore = CHAPTERS.slice(0, chapterNumber - 1).reduce((sum, chapter) => sum + chapter.levels, 0);
+    return `level${levelsBefore + level}`;
 }
 
 function startGame() {
