@@ -10,7 +10,7 @@ class World {
     animationFrameId;
     statusBar = new StatusBar();
     chiliBar = new ChiliStatusBar();
-    coinCounter = new CoinCounter(this.level.coins.length);
+    coinCounter = new CoinCounter(this.level.coinsTotal);
     thrownObjects = [];
     throwKeyWasPressed = false;
     isWon = false;
@@ -21,6 +21,7 @@ class World {
         this.ctx = canvas.getContext('2d');
         this.draw();
         this.setWorld();
+        this.restoreSavedCoins();
         this.checkCollisions();
         this.checkThrowObjects();
         this.updateChiliBar();
@@ -48,10 +49,17 @@ class World {
         }, 1000 / 60);
     }
 
+    // startet mit den Coins, die in diesem Level schon gesichert wurden
+    restoreSavedCoins() {
+        this.character.coins = loadSavedCoins(this.level.id);
+        this.coinCounter.setCollected(this.character.coins);
+    }
+
     checkWin() {
         let bossLeft = this.level.enemies.some(enemy => enemy instanceof Endboss);
         if (!bossLeft && !this.isWon && !this.character.isDead()) {
             this.isWon = true;
+            saveCoins(this.level.id, this.character.coins);
             youWin();
         }
     }
