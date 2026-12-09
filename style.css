@@ -506,3 +506,61 @@ canvas{
     font-size: 24px;
     font-weight: normal;
 }
+
+/* ---------- Kapitel-Dialog ---------- */
+
+.chapter-dialog {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.45);
+    font-family: 'Silkscreen', monospace;
+}
+
+.chapter-dialog.d-none {
+    display: none;
+}
+
+.chapter-dialog-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 40px;
+    background-color: #3b1f0e;
+    border: 4px solid #ffd23f;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+    animation: chapter-dialog-pop 0.4s ease-out;
+}
+
+.chapter-dialog-box h2 {
+    margin: 0;
+    font-size: 48px;
+    font-weight: normal;
+    color: #ffd23f;
+    text-shadow: 4px 4px 0 #8b3a1a;
+}
+
+.chapter-dialog-box p {
+    margin: 0;
+    font-size: 20px;
+    color: #fff4d6;
+    text-align: center;
+}
+
+@keyframes chapter-dialog-pop {
+    0% {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}

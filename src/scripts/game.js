@@ -30,8 +30,30 @@ function gameOver() {
     document.getElementById('gameOverScreen').classList.remove('d-none');
 }
 
-function youWin() {
+// beim ersten Abschluss eines Kapitelendes kommt zuerst der Kapitel-Dialog, der You-Win-Screen erst nach "Weiter"
+function youWin(isFirstWin = false) {
+    let chapterIndex = getCompletedChapterIndex(currentLevelNumber);
+    if (isFirstWin && chapterIndex !== null) {
+        showChapterDialog(chapterIndex);
+    } else {
+        showYouWinScreen();
+    }
+}
+
+function showYouWinScreen() {
     document.getElementById('youWinScreen').classList.remove('d-none');
+}
+
+function showChapterDialog(chapterIndex) {
+    let chapter = CHAPTERS[chapterIndex];
+    document.getElementById('chapterDialogText').textContent =
+        `${t('chapter')} ${chapterIndex + 1}: ${t(chapter.titleKey)} ${t('chapterCompleted')}`;
+    document.getElementById('chapterDialog').classList.remove('d-none');
+}
+
+function closeChapterDialog() {
+    document.getElementById('chapterDialog').classList.add('d-none');
+    showYouWinScreen();
 }
 
 function restartGame() {
@@ -59,7 +81,7 @@ function isScreenVisible(id) {
 // Pause nur, wenn gerade ein Level läuft (nicht im Menü, nicht auf Game Over / You Win)
 function canTogglePause() {
     let isMenuOpen = isScreenVisible('menu');
-    let isGameEnded = isScreenVisible('gameOverScreen') || isScreenVisible('youWinScreen');
+    let isGameEnded = isScreenVisible('gameOverScreen') || isScreenVisible('youWinScreen') || isScreenVisible('chapterDialog');
     return world && !isMenuOpen && !isGameEnded;
 }
 

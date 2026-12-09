@@ -25,6 +25,16 @@ function getLevelNumber(chapterNumber, level) {
     return levelsBefore + level;
 }
 
+// liefert den Kapitel-Index, wenn levelNumber das letzte Level eines Kapitels ist (Level 4, 8, 12), sonst null
+function getCompletedChapterIndex(levelNumber) {
+    let lastLevelOfChapter = 0;
+    for (let i = 0; i < CHAPTERS.length; i++) {
+        lastLevelOfChapter += CHAPTERS[i].levels;
+        if (levelNumber == lastLevelOfChapter) return i;
+    }
+    return null;
+}
+
 function getLevelId(chapterNumber, level) {
     return `level${getLevelNumber(chapterNumber, level)}`;
 }

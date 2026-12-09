@@ -34,6 +34,8 @@ const TRANSLATIONS = {
         continue: 'Weiter',
         retry: 'Neustart',
         menu: 'Menü',
+        hooray: 'Hurra!',
+        chapterCompleted: 'abgeschlossen!',
         quit: 'Beenden'
     },
     en: {
@@ -70,6 +72,8 @@ const TRANSLATIONS = {
         continue: 'Continue',
         retry: 'Retry',
         menu: 'Menu',
+        hooray: 'Hooray!',
+        chapterCompleted: 'complete!',
         quit: 'Quit'
     }
 };
