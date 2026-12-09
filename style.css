@@ -614,3 +614,42 @@ canvas{
         transform: scale(1);
     }
 }
+
+/* Spielstand zurücksetzen */
+.reset-progress-btn {
+    margin-top: 4px;
+    padding: 4px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #ffb4a0;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.reset-progress-btn:hover {
+    color: #ff8a70;
+}
+
+.reset-dialog-box {
+    max-width: 520px;
+}
+
+.reset-dialog-box h2 {
+    font-size: 32px;
+    text-align: center;
+}
+
+.reset-dialog-box p {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.danger-btn {
+    background-color: #c0392b;
+}
+
+.danger-btn:hover {
+    background-color: #d9503f;
+}

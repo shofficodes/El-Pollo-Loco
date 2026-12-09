@@ -108,3 +108,8 @@ function saveChapterBonus(chapterId, coins) {
 function getTotalBonusCoins() {
     return Object.values(loadSaveData().chapterBonuses).reduce((sum, coins) => sum + coins, 0);
 }
+
+// löscht den gesamten Spielstand
+function resetSaveData() {
+    localStorage.removeItem(STORAGE_KEY);
+}

@@ -154,3 +154,42 @@ function renderShop() {
         tabButton.classList.toggle('active', tabButton.dataset.tab == currentShopTab);
     });
 }
+
+// --- Spielstand zurücksetzen (zwei Schritte: Hinweis, dann endgültige Nachfrage) ---
+let resetStep = 1;
+
+function openResetDialog() {
+    resetStep = 1;
+    renderResetDialog();
+    document.getElementById('resetDialog').classList.remove('d-none');
+}
+
+function closeResetDialog() {
+    document.getElementById('resetDialog').classList.add('d-none');
+}
+
+function confirmReset() {
+    if (resetStep == 1) {
+        resetStep = 2;
+        renderResetDialog();
+        return;
+    }
+    resetSaveData();
+    closeResetDialog();
+    renderLevelMenu();
+    renderShop();
+}
+
+// Texte über data-i18n setzen, damit sie auch beim Sprachwechsel stimmen
+function renderResetDialog() {
+    let isFinalStep = resetStep == 2;
+    setI18nText('resetDialogTitle', isFinalStep ? 'resetFinalTitle' : 'resetTitle');
+    setI18nText('resetDialogText', isFinalStep ? 'resetFinalInfo' : 'resetInfo');
+    setI18nText('resetConfirmBtn', isFinalStep ? 'deleteForever' : 'continue');
+}
+
+function setI18nText(elementId, key) {
+    let element = document.getElementById(elementId);
+    element.dataset.i18n = key;
+    element.textContent = t(key);
+}

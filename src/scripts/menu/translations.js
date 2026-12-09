@@ -37,7 +37,14 @@ const TRANSLATIONS = {
         menu: 'Menü',
         hooray: 'Hurra!',
         chapterCompleted: 'abgeschlossen!',
-        quit: 'Beenden'
+        quit: 'Beenden',
+        resetSaveGame: 'Spielstand zurücksetzen',
+        resetTitle: 'Spielstand zurücksetzen?',
+        resetInfo: 'Dabei werden alle abgeschlossenen Level, gesammelten Coins und MasterCoins, Kapitel-Boni sowie alle Shop-Käufe gelöscht. Alle Level außer Level 1 werden wieder gesperrt.',
+        resetFinalTitle: 'Bist du sicher?',
+        resetFinalInfo: 'Willst du deinen gesamten Spielstand endgültig löschen? Das kann nicht rückgängig gemacht werden.',
+        deleteForever: 'Endgültig löschen',
+        cancel: 'Abbrechen'
     },
     en: {
         start: 'Start',
@@ -76,6 +83,13 @@ const TRANSLATIONS = {
         menu: 'Menu',
         hooray: 'Hooray!',
         chapterCompleted: 'complete!',
-        quit: 'Quit'
+        quit: 'Quit',
+        resetSaveGame: 'Reset save game',
+        resetTitle: 'Reset save game?',
+        resetInfo: 'This deletes all completed levels, collected coins and master coins, chapter bonuses and all shop purchases. All levels except level 1 will be locked again.',
+        resetFinalTitle: 'Are you sure?',
+        resetFinalInfo: 'Do you really want to delete your entire save game permanently? This cannot be undone.',
+        deleteForever: 'Delete forever',
+        cancel: 'Cancel'
     }
 };

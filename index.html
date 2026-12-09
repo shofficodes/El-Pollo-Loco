@@ -67,6 +67,7 @@
                     <button class="retry-btn menu-btn" onclick="showMenuScreen('shopMenu')" data-i18n="shop">Shop</button>
                     <button class="retry-btn menu-btn" onclick="showMenuScreen('optionsMenu')" data-i18n="options">Optionen</button>
                 </div>
+                <button class="reset-progress-btn" onclick="openResetDialog()" data-i18n="resetSaveGame">Spielstand zurücksetzen</button>
             </section>
 
             <section id="levelMenu" class="menu-screen d-none">
@@ -138,11 +139,23 @@
                     </div>
                     <div class="option-row">
                         <span data-i18n="resetProgress">Spielstand</span>
-                        <button class="option-btn danger" data-i18n="reset">Zurücksetzen</button>
+                        <button class="option-btn danger" onclick="openResetDialog()" data-i18n="reset">Zurücksetzen</button>
                     </div>
                 </div>
                 <button class="retry-btn back-btn" onclick="showMenuScreen('mainMenu')" data-i18n="back">Zurück</button>
             </section>
+
+            <!-- Spielstand zurücksetzen: Schritt 1 erklärt, Schritt 2 fragt endgültig nach -->
+            <div id="resetDialog" class="chapter-dialog d-none">
+                <div class="chapter-dialog-box reset-dialog-box">
+                    <h2 id="resetDialogTitle" data-i18n="resetTitle">Spielstand zurücksetzen?</h2>
+                    <p id="resetDialogText" data-i18n="resetInfo"></p>
+                    <div class="end-screen-buttons">
+                        <button class="retry-btn pause-btn" onclick="closeResetDialog()" data-i18n="cancel">Abbrechen</button>
+                        <button id="resetConfirmBtn" class="retry-btn pause-btn danger-btn" onclick="confirmReset()" data-i18n="continue">Weiter</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div id="pauseScreen" class="end-screen pause-screen d-none">
