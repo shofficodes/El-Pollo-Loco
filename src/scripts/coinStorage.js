@@ -1,6 +1,6 @@
 // speichert die gesammelten Coins pro Level im localStorage des Browsers
 // Format: { "level1": 6, "level2": 3, ... }
-const COIN_STORAGE_KEY = 'elPolloLoco_savedCoins';
+const COIN_STORAGE_KEY = 'pepeChickenChaos_savedCoins';
 
 function loadAllSavedCoins() {
     let saved = localStorage.getItem(COIN_STORAGE_KEY);
@@ -19,7 +19,7 @@ function saveCoins(levelId, coins) {
 }
 
 // MasterCoin pro Level: { "level1": true }
-const MASTER_COIN_STORAGE_KEY = 'elPolloLoco_masterCoins';
+const MASTER_COIN_STORAGE_KEY = 'pepeChickenChaos_masterCoins';
 
 function hasSavedMasterCoin(levelId) {
     let saved = localStorage.getItem(MASTER_COIN_STORAGE_KEY);
@@ -34,7 +34,7 @@ function saveMasterCoin(levelId) {
 }
 
 // abgeschlossene Level: { "level1": true }
-const COMPLETED_LEVELS_STORAGE_KEY = 'elPolloLoco_completedLevels';
+const COMPLETED_LEVELS_STORAGE_KEY = 'pepeChickenChaos_completedLevels';
 
 function isLevelCompleted(levelId) {
     let saved = localStorage.getItem(COMPLETED_LEVELS_STORAGE_KEY);
@@ -59,7 +59,7 @@ function getMasterCoinCount() {
 }
 
 // freigeschaltete Shop-Gegenstände: ["rosa", "jalapeno"]
-const UNLOCKED_ITEMS_STORAGE_KEY = 'elPolloLoco_unlockedItems';
+const UNLOCKED_ITEMS_STORAGE_KEY = 'pepeChickenChaos_unlockedItems';
 
 function loadUnlockedItems() {
     let saved = localStorage.getItem(UNLOCKED_ITEMS_STORAGE_KEY);
