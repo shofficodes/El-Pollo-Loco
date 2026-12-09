@@ -79,13 +79,13 @@ function showShopTab(tab) {
     renderShop();
 }
 
-// Guthaben = alle gesicherten Coins minus die Preise aller freigeschalteten Gegenstände
+// Guthaben = alle gesicherten Coins plus Kapitel-Boni minus die Preise aller freigeschalteten Gegenstände
 function getCoinBalance() {
     let unlockedItems = loadUnlockedItems();
     let spent = [...SHOP_CHARACTERS, ...SHOP_WEAPONS]
         .filter(item => unlockedItems.includes(item.id))
         .reduce((sum, item) => sum + item.price, 0);
-    return getTotalCollectedCoins() - spent;
+    return getTotalCollectedCoins() + getTotalBonusCoins() - spent;
 }
 
 function isItemOwned(item) {

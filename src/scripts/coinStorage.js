@@ -4,12 +4,13 @@
 //   masterCoins:     { "level1": true },
 //   completedLevels: { "level1": true },
 //   unlockedItems:   ["rosa", "jalapeno"],
-//   equippedItems:   { character: "rosa", weapon: "chili" }
+//   equippedItems:   { character: "rosa", weapon: "chili" },
+//   chapterBonuses:  { "chapter1": 50 }
 // }
 const STORAGE_KEY = 'pepe-and-the-chicken-chaos';
 
 function createEmptySaveData() {
-    return { savedCoins: {}, masterCoins: {}, completedLevels: {}, unlockedItems: [], equippedItems: {} };
+    return { savedCoins: {}, masterCoins: {}, completedLevels: {}, unlockedItems: [], equippedItems: {}, chapterBonuses: {} };
 }
 
 // fehlende Bereiche werden mit leeren Werten ergänzt
@@ -91,4 +92,19 @@ function saveEquippedItem(type, itemId) {
     let saveData = loadSaveData();
     saveData.equippedItems[type] = itemId;
     writeSaveData(saveData);
+}
+
+// Kapitel-Bonus: wird pro Kapitel nur einmal gutgeschrieben
+function hasChapterBonus(chapterId) {
+    return loadSaveData().chapterBonuses[chapterId] !== undefined;
+}
+
+function saveChapterBonus(chapterId, coins) {
+    let saveData = loadSaveData();
+    saveData.chapterBonuses[chapterId] = coins;
+    writeSaveData(saveData);
+}
+
+function getTotalBonusCoins() {
+    return Object.values(loadSaveData().chapterBonuses).reduce((sum, coins) => sum + coins, 0);
 }

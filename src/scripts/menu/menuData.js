@@ -23,3 +23,6 @@ const SHOP_WEAPONS = [
 
 // Standard-Gegenstände, solange nichts anderes ausgewählt ist
 const DEFAULT_EQUIPPED_ITEMS = { character: 'pepe', weapon: 'chili' };
+
+// Bonus-Coins beim ersten Abschluss eines Kapitels (einmalig pro Kapitel)
+const CHAPTER_BONUS_COINS = 50;

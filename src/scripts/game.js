@@ -49,6 +49,30 @@ function showChapterDialog(chapterIndex) {
     document.getElementById('chapterDialogText').textContent =
         `${t('chapter')} ${chapterIndex + 1}: ${t(chapter.titleKey)} ${t('chapterCompleted')}`;
     document.getElementById('chapterDialog').classList.remove('d-none');
+    showChapterBonus(chapterIndex);
+}
+
+// schreibt den Kapitel-Bonus einmalig gut und zählt ihn im Dialog von 0 hoch
+function showChapterBonus(chapterIndex) {
+    let chapterId = `chapter${chapterIndex + 1}`;
+    let bonus = document.getElementById('chapterBonus');
+    bonus.classList.add('d-none');
+    if (hasChapterBonus(chapterId)) return;
+    saveChapterBonus(chapterId, CHAPTER_BONUS_COINS);
+    bonus.classList.remove('d-none');
+    let count = document.getElementById('chapterBonusCount');
+    count.textContent = '+0';
+    setTimeout(() => countUpBonus(count, CHAPTER_BONUS_COINS), 600);   // startet, wenn der Bonus aufgeploppt ist
+}
+
+function countUpBonus(element, target) {
+    let current = 0;
+    element.textContent = '+0';
+    let intervalId = setInterval(() => {
+        current = Math.min(current + 2, target);
+        element.textContent = `+${current}`;
+        if (current == target) clearInterval(intervalId);
+    }, 30);
 }
 
 function closeChapterDialog() {
