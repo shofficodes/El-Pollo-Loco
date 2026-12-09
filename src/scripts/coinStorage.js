@@ -47,3 +47,29 @@ function saveLevelCompleted(levelId) {
     completedLevels[levelId] = true;
     localStorage.setItem(COMPLETED_LEVELS_STORAGE_KEY, JSON.stringify(completedLevels));
 }
+
+// Summe aller gesicherten Coins über alle Level
+function getTotalCollectedCoins() {
+    return Object.values(loadAllSavedCoins()).reduce((sum, coins) => sum + coins, 0);
+}
+
+function getMasterCoinCount() {
+    let saved = localStorage.getItem(MASTER_COIN_STORAGE_KEY);
+    return saved ? Object.values(JSON.parse(saved)).filter(Boolean).length : 0;
+}
+
+// freigeschaltete Shop-Gegenstände: ["rosa", "jalapeno"]
+const UNLOCKED_ITEMS_STORAGE_KEY = 'elPolloLoco_unlockedItems';
+
+function loadUnlockedItems() {
+    let saved = localStorage.getItem(UNLOCKED_ITEMS_STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+}
+
+function saveUnlockedItem(itemId) {
+    let unlockedItems = loadUnlockedItems();
+    if (!unlockedItems.includes(itemId)) {
+        unlockedItems.push(itemId);
+    }
+    localStorage.setItem(UNLOCKED_ITEMS_STORAGE_KEY, JSON.stringify(unlockedItems));
+}

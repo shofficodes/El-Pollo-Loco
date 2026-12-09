@@ -328,6 +328,10 @@ canvas{
     text-shadow: 2px 2px 0 #3b1f0e;
 }
 
+.shop-balance span + img {
+    margin-left: 12px;
+}
+
 .shop-balance img,
 .shop-buy-btn img {
     width: 32px;
@@ -375,9 +379,53 @@ canvas{
     cursor: pointer;
 }
 
+.shop-buy-btn:hover {
+    background-color: #5fc463;
+}
+
+.shop-buy-btn.disabled {
+    background-color: #464654;
+    color: #8a8a9a;
+    cursor: not-allowed;
+}
+
+.shop-buy-btn.disabled img {
+    filter: grayscale(1);
+}
+
 .shop-owned {
     font-size: 13px;
     color: #ffd23f;
+}
+
+.shop-owned:empty {
+    height: 13px;
+}
+
+/* ploppt auf, bleibt kurz stehen und blendet nach 3 Sekunden aus */
+.shop-unlocked {
+    color: #8fe07a;
+    animation: unlocked-message 3s forwards;
+}
+
+@keyframes unlocked-message {
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    10% {
+        opacity: 1;
+        transform: scale(1.3);
+    }
+    20% {
+        transform: scale(1);
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
 }
 
 /* Optionen */

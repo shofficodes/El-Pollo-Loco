@@ -5,16 +5,17 @@ const CHAPTERS = [
     { titleKey: 'chapter3', levels: 4 }
 ];
 
+// id wird zum Speichern der Freischaltung genutzt, darf sich also nicht mehr ändern
 // filter färbt den Standard-Character als Platzhalter um, bis es eigene Sprites gibt
 const SHOP_CHARACTERS = [
-    { name: 'Pepe', price: 0, img: 'assets/imgs/character/walk/walk_1.png', filter: 'none', owned: true },
-    { name: 'Rosa', price: 25, img: 'assets/imgs/character/walk/walk_1.png', filter: 'hue-rotate(120deg)', owned: false },
-    { name: 'El Bandido', price: 50, img: 'assets/imgs/character/walk/walk_1.png', filter: 'grayscale(1) brightness(0.8)', owned: false },
-    { name: 'Abuelo', price: 100, img: 'assets/imgs/character/walk/walk_1.png', filter: 'sepia(1) saturate(2)', owned: false }
+    { id: 'pepe', name: 'Pepe', price: 0, img: 'assets/imgs/character/walk/walk_1.png', filter: 'none', owned: true },
+    { id: 'rosa', name: 'Rosa', price: 25, img: 'assets/imgs/character/walk/walk_1.png', filter: 'hue-rotate(120deg)', owned: false },
+    { id: 'bandido', name: 'El Bandido', price: 50, img: 'assets/imgs/character/walk/walk_1.png', filter: 'grayscale(1) brightness(0.8)', owned: false },
+    { id: 'abuelo', name: 'Abuelo', price: 100, img: 'assets/imgs/character/walk/walk_1.png', filter: 'sepia(1) saturate(2)', owned: false }
 ];
 
 const SHOP_WEAPONS = [
-    { name: 'Chili', price: 0, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'none', owned: true },
-    { name: 'Jalapeño', price: 30, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'hue-rotate(100deg)', owned: false },
-    { name: 'Kaktus', price: 60, img: 'assets/imgs/backgrounds/objects/cactus_small.png', filter: 'none', owned: false }
+    { id: 'chili', name: 'Chili', price: 0, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'none', owned: true },
+    { id: 'jalapeno', name: 'Jalapeño', price: 30, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'hue-rotate(100deg)', owned: false },
+    { id: 'kaktus', name: 'Kaktus', price: 60, img: 'assets/imgs/backgrounds/objects/cactus_small.png', filter: 'none', owned: false }
 ];

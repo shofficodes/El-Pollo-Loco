@@ -36,13 +36,28 @@ function levelProgressTemplate(levelId) {
 }
 
 function shopItemTemplate(item) {
-    let action = item.owned
-        ? `<span class="shop-owned">${t('equipped')}</span>`
-        : `<button class="shop-buy-btn"><img src="assets/imgs/coin/spin/coin_1.png" alt="">${item.price}</button>`;
     return `
         <div class="shop-item">
             <img class="shop-item-img" src="${item.img}" style="filter: ${item.filter}" alt="${item.name}">
             <span class="shop-item-name">${item.name}</span>
-            ${action}
+            ${shopActionTemplate(item)}
         </div>`;
+}
+
+// Standard-Gegenstand: Ausgerüstet, gerade gekauft: kurz Freigeschaltet, sonst Kauf-Button (grau, wenn zu teuer)
+function shopActionTemplate(item) {
+    if (item.owned) {
+        return `<span class="shop-owned">${t('equipped')}</span>`;
+    }
+    if (isItemOwned(item) && item.id == justUnlockedItemId) {
+        return `<span class="shop-owned shop-unlocked">${t('unlocked')}</span>`;
+    }
+    if (isItemOwned(item)) {
+        return `<span class="shop-owned"></span>`;   // leer, hält nur den Platz frei
+    }
+    let disabledClass = canAfford(item) ? '' : 'disabled';
+    return `
+        <button class="shop-buy-btn ${disabledClass}" onclick="unlockItem('${item.id}')">
+            <img src="assets/imgs/coin/spin/coin_1.png" alt="">${item.price}
+        </button>`;
 }

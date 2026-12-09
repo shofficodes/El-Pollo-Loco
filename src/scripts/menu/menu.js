@@ -1,5 +1,7 @@
 let currentLanguage = 'de';
 let currentShopTab = 'characters';
+let justUnlockedItemId = null;   // nur dieser Gegenstand zeigt kurz "Freigeschaltet"
+const UNLOCKED_MESSAGE_DURATION = 3000;
 
 function initMenu() {
     setLanguage(currentLanguage);
@@ -11,6 +13,9 @@ function showMenuScreen(screenId) {
     document.getElementById(screenId).classList.remove('d-none');
     if (screenId == 'levelMenu') {
         renderLevelMenu();   // neu zeichnen, damit Haken und MasterCoins aktuell sind
+    }
+    if (screenId == 'shopMenu') {
+        renderShop();        // neu zeichnen, damit der Kontostand aktuell ist
     }
 }
 
@@ -54,10 +59,45 @@ function showShopTab(tab) {
     renderShop();
 }
 
+// Guthaben = alle gesicherten Coins minus die Preise aller freigeschalteten Gegenstände
+function getCoinBalance() {
+    let unlockedItems = loadUnlockedItems();
+    let spent = [...SHOP_CHARACTERS, ...SHOP_WEAPONS]
+        .filter(item => unlockedItems.includes(item.id))
+        .reduce((sum, item) => sum + item.price, 0);
+    return getTotalCollectedCoins() - spent;
+}
+
+function isItemOwned(item) {
+    return item.owned || loadUnlockedItems().includes(item.id);
+}
+
+function canAfford(item) {
+    return getCoinBalance() >= item.price;
+}
+
+// schaltet den Gegenstand nur frei (optisch), ausgewählt wird er im Spiel noch nicht
+function unlockItem(itemId) {
+    let item = [...SHOP_CHARACTERS, ...SHOP_WEAPONS].find(shopItem => shopItem.id == itemId);
+    if (isItemOwned(item) || !canAfford(item)) return;
+    saveUnlockedItem(itemId);
+    justUnlockedItemId = itemId;
+    renderShop();
+    setTimeout(() => {
+        if (justUnlockedItemId == itemId) justUnlockedItemId = null;
+    }, UNLOCKED_MESSAGE_DURATION);
+}
+
+function renderShopBalance() {
+    document.getElementById('shopCoinBalance').textContent = getCoinBalance();
+    document.getElementById('shopMasterCoinCount').textContent = getMasterCoinCount();
+}
+
 function renderShop() {
     let items = currentShopTab == 'characters' ? SHOP_CHARACTERS : SHOP_WEAPONS;
     let html = '';
     items.forEach(item => html += shopItemTemplate(item));
+    renderShopBalance();
     document.getElementById('shopItems').innerHTML = html;
     document.querySelectorAll('.shop-tab').forEach(tabButton => {
         tabButton.classList.toggle('active', tabButton.dataset.tab == currentShopTab);
