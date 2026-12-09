@@ -39,6 +39,11 @@ function getLevelId(chapterNumber, level) {
     return `level${getLevelNumber(chapterNumber, level)}`;
 }
 
+// Level 1 ist immer offen, jedes weitere erst, wenn das Level davor abgeschlossen ist (Boss besiegt)
+function isLevelUnlocked(levelNumber) {
+    return levelNumber == 1 || isLevelCompleted(`level${levelNumber - 1}`);
+}
+
 // ohne Angabe startet Level 1 (Start-Button im Hauptmenü)
 function startGame(levelNumber = 1) {
     document.getElementById('menu').classList.add('d-none');

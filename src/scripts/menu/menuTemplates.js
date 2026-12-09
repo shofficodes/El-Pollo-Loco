@@ -10,11 +10,11 @@ function chapterTemplate(chapter, chapterIndex) {
         </div>`;
 }
 
-// spielbar sind alle Level, die in LEVEL_CONFIGS angelegt sind, die anderen sind gesperrt
+// spielbar sind Level, die in LEVEL_CONFIGS angelegt und freigeschaltet sind, die anderen sind gesperrt
 function levelButtonTemplate(chapterNumber, level) {
     let levelNumber = getLevelNumber(chapterNumber, level);
     let levelId = getLevelId(chapterNumber, level);
-    if (hasLevel(levelNumber)) {
+    if (hasLevel(levelNumber) && isLevelUnlocked(levelNumber)) {
         return `
             <button class="level-btn" onclick="startGame(${levelNumber})">
                 ${level}
