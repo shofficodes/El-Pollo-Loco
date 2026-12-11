@@ -212,6 +212,7 @@ class World {
 
     setWorld() {
         this.character.world = this;
+        this.level.enemies.filter(enemy => enemy instanceof Endboss).forEach(endboss => endboss.world = this);
     }
 
     draw(){
