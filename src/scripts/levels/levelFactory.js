@@ -43,10 +43,23 @@ function hasLevel(levelNumber) {
 }
 
 function initLevel(levelNumber) {
-    currentLevel = createLevel(LEVEL_CONFIGS[levelNumber - 1]);
+    currentLevel = createLevel(LEVEL_CONFIGS[levelNumber - 1], getChapterIndex(levelNumber));
 }
 
-function createLevel(config) {
+/**
+ * @param {number} levelNumber - Levelnummer ab 1
+ * @returns {number} Kapitel ab 0, zu dem das Level gehört (Kapitel und Levelanzahl stehen in CHAPTERS)
+ */
+function getChapterIndex(levelNumber) {
+    let lastLevelOfChapter = 0;
+    for (let i = 0; i < CHAPTERS.length; i++) {
+        lastLevelOfChapter += CHAPTERS[i].levels;
+        if (levelNumber <= lastLevelOfChapter) return i;
+    }
+    return CHAPTERS.length - 1;
+}
+
+function createLevel(config, chapterIndex) {
     let layers = BACKGROUND_LAYER_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let clouds = CLOUD_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let missingCoins = LEVEL_COINS - loadSavedCoins(config.id);   // bereits gesicherte Coins werden nicht neu gespawnt
@@ -54,7 +67,7 @@ function createLevel(config) {
         [
             ...Chicken.spawnRandom(LEVEL_CHICKENS, ENEMY_SPAWN_MIN_X, LEVEL_END_X - 19),
             ...Chick.spawnRandom(LEVEL_CHICKS, ENEMY_SPAWN_MIN_X, LEVEL_END_X - 19),
-            new Endboss(LEVEL_END_X + 1)
+            new Endboss(LEVEL_END_X + 1, chapterIndex)
         ],
         Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, LEVEL_END_X - 19, LEVEL_CLOUDS_PER_SCREEN),
         createBackgroundObjects(layers, -1, LEVEL_SEGMENTS),

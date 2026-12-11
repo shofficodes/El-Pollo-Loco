@@ -131,7 +131,7 @@ class World {
         this.eggs.forEach((egg) => {
             if (egg.hits(this.character)) {
                 egg.splash();
-                this.hurtCharacter(EGG_DAMAGE);
+                this.hurtCharacter(egg.damage);
             }
         });
         this.eggs = this.eggs.filter(egg => !egg.isFinished);

@@ -1,4 +1,3 @@
-const EGG_DAMAGE = 15;        // Schaden, wenn ein Ei den Character trifft
 const EGG_SPEED_Y = 9;        // Startgeschwindigkeit nach oben
 const EGG_GRAVITY = 0.6;      // so stark wird das Ei pro Frame nach unten gezogen
 const EGG_MIN_SPEED_X = 3;    // Grenzen der Wurfweite, damit Eier weder zu schwach noch zu weit fliegen
@@ -34,6 +33,7 @@ class Egg extends MovableObjects {
 
     isFlying = true;
     isFinished = false;
+    damage;                 // wird vom Endboss beim Wurf gesetzt
     speedX;
     flightIntervalId;
     animationIntervalId;
@@ -43,13 +43,15 @@ class Egg extends MovableObjects {
      * @param {number} x - Startposition (links)
      * @param {number} y - Startposition (oben)
      * @param {number} targetX - hier soll das Ei landen (Mitte des Characters beim Wurf)
+     * @param {number} damage - Schaden bei einem Treffer (steigt pro Kapitel, siehe ENDBOSS_CHAPTER_SETTINGS)
      */
-    constructor(x, y, targetX) {
+    constructor(x, y, targetX, damage) {
         super().loadImage('assets/imgs/enemies/endboss/egg/rotation/1.png');
         this.loadImages(this.rotationImages);
         this.loadImages(this.splashImages);
         this.positionX = x;
         this.positionY = y;
+        this.damage = damage;
         this.speedY = EGG_SPEED_Y;
         this.speedX = this.aimAt(targetX);
         this.flightIntervalId = setStoppableInterval(() => this.updateFlight(), 1000 / 60);

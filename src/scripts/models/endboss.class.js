@@ -1,6 +1,12 @@
-const ENDBOSS_HP = 5;                // so viele Chili-Treffer braucht der Endboss
+const ENDBOSS_HP = 5;                // so viele Chili-Treffer braucht der Endboss (in jedem Kapitel, passend zur Statusbar)
+
+// Werte, die pro Kapitel steigen (Index 0 = Kapitel 1). Pepe hat 100 Leben, Gegnerkontakt kostet 10.
+const ENDBOSS_CHAPTER_SETTINGS = [
+    { walkSpeed: 1.5, attackCooldown: 1500, throwCooldown: 2500, jumpCooldown: 4000, dodgeChance: 0.5, peckDamage: 25, eggDamage: 15, jumpDamage: 30 },   // Die Wüste
+    { walkSpeed: 2,   attackCooldown: 1250, throwCooldown: 2000, jumpCooldown: 3200, dodgeChance: 0.6, peckDamage: 30, eggDamage: 20, jumpDamage: 35 },   // Die Hügel
+    { walkSpeed: 2.5, attackCooldown: 1000, throwCooldown: 1600, jumpCooldown: 2600, dodgeChance: 0.7, peckDamage: 35, eggDamage: 25, jumpDamage: 40 }    // Der Mond
+];
 const ENDBOSS_FRAME_PADDING = 47;    // leerer Rand links im Frame (Platz für Ausfallschritte), wird beim Platzieren ausgeglichen
-const ENDBOSS_WALK_SPEED = 1.5;      // Pixel pro Frame (60 fps), Pepe läuft 5
 const ENDBOSS_RETURN_SPEED = 8;      // schneller als Pepe: er kann den Boss auf dem Rückweg nicht einholen
 const ENDBOSS_TERRITORY = 720 * 1.5; // Revier: 1,5 Canvasbreiten links vom Startpunkt
 const ENDBOSS_TERRITORY_BACK = 150;  // so weit darf er beim Ausweichen hinter seinen Startpunkt springen
@@ -8,10 +14,7 @@ const ENDBOSS_ATTACK_RANGE = 120;    // ab diesem Abstand (Hitbox-Kante zu Hitbo
 const ENDBOSS_CHARGE_SPEED = 6;      // Ansturm während der Angriffs-Frames 3-5
 const ENDBOSS_PECK_REACH = 45;       // der Kopf schnellt beim Hacken so weit über die Hitbox hinaus
 const ENDBOSS_STOP_GAP = 20;         // so dicht läuft er an den Character heran und wartet dann auf den nächsten Angriff
-const ENDBOSS_PECK_DAMAGE = 25;      // Schaden eines Hackers (Gegnerkontakt: 10)
-const ENDBOSS_ATTACK_COOLDOWN = 1500; // Pause zwischen zwei Angriffen in ms
 const ENDBOSS_THROW_RANGE = 450;     // auf mittlere Distanz (zwischen Angriffs- und Wurfreichweite) wirft er Eier
-const ENDBOSS_THROW_COOLDOWN = 2500; // Pause zwischen zwei Würfen in ms
 const ENDBOSS_EGG_RELEASE_FRAME = 5; // in diesem Wurf-Frame verlässt das Ei den Schnabel
 const ENDBOSS_GROUND_Y = 200;        // positionY, wenn er auf dem Boden steht
 const ENDBOSS_JUMP_SPEED = 14;       // Absprunggeschwindigkeit nach oben (ca. 160 px Sprunghöhe, ca. 0,8 s in der Luft)
@@ -19,10 +22,7 @@ const ENDBOSS_GRAVITY = 0.6;
 const ENDBOSS_JUMP_MIN_RANGE = 150;  // Mindestabstand für den Sprungangriff: er landet höchstens auf dem Character, nie dahinter, und man kann nicht unter ihm durchlaufen
 const ENDBOSS_JUMP_RANGE = 350;      // weiter weg springt er nicht
 const ENDBOSS_JUMP_MAX_SPEED_X = 9;  // schneller fliegt er nicht nach vorne, auch wenn der Character weiter weg steht
-const ENDBOSS_JUMP_DAMAGE = 30;      // Schaden, wenn er auf dem Character landet
-const ENDBOSS_JUMP_COOLDOWN = 4000;  // Pause zwischen zwei Sprungangriffen in ms
 const ENDBOSS_DODGE_DISTANCE = 150;  // so nah muss eine Chili sein, damit er ausweicht (aus nächster Nähe trifft sie trotzdem)
-const ENDBOSS_DODGE_CHANCE = 0.5;    // nicht jede Chili: sonst wäre er kaum zu treffen
 const ENDBOSS_DODGE_SPEED_X = 6;     // beim Ausweichen springt er nach hinten weg, damit die Chili samt Splash vor ihm landet
 const ENDBOSS_DODGE_COOLDOWN = 3000; // Pause nach einem Sprung, bevor er wieder ausweicht
 const ENDBOSS_CORPSE_TIME = 1000;    // so lange bleibt der letzte Tod-Frame liegen, dann kommt der Sieg
@@ -131,8 +131,15 @@ class Endboss extends MovableObjects {
     lastJumpTime = 0;
     checkedChilis = [];                     // für jede Chili wird nur einmal gewürfelt, ob er ausweicht
 
-    constructor(x) {
+    settings;               // Werte des aktuellen Kapitels (ENDBOSS_CHAPTER_SETTINGS)
+
+    /**
+     * @param {number} x - Startposition (linke Kante der Hitbox)
+     * @param {number} chapterIndex - Kapitel ab 0, bestimmt Tempo, Pausen und Schaden
+     */
+    constructor(x, chapterIndex = 0) {
         super().loadImage(this.walkImages[0]);
+        this.settings = ENDBOSS_CHAPTER_SETTINGS[chapterIndex];
         this.positionX = x - ENDBOSS_FRAME_PADDING;
         this.homeX = this.getBodyLeft();
         this.loadImages(this.walkImages);
@@ -180,7 +187,7 @@ class Endboss extends MovableObjects {
      * @returns {boolean} true, wenn der Endboss auf den Character springen soll
      */
     canJumpAttack() {
-        let isCooledDown = new Date().getTime() - this.lastJumpTime > ENDBOSS_JUMP_COOLDOWN;
+        let isCooledDown = new Date().getTime() - this.lastJumpTime > this.settings.jumpCooldown;
         let gap = this.getGapToCharacter();
         return isCooledDown && !this.world.character.isDead() && gap >= ENDBOSS_JUMP_MIN_RANGE && gap < ENDBOSS_JUMP_RANGE;
     }
@@ -194,7 +201,7 @@ class Endboss extends MovableObjects {
         let chili = this.world.thrownObjects.find(c => this.isChiliIncoming(c) && !this.checkedChilis.includes(c));
         if (!chili || !isCooledDown) return false;
         this.checkedChilis.push(chili);
-        return Math.random() < ENDBOSS_DODGE_CHANCE;
+        return Math.random() < this.settings.dodgeChance;
     }
 
     /**
@@ -267,7 +274,7 @@ class Endboss extends MovableObjects {
         this.onceFrame = 0;
         let character = this.world.character;
         if (this.jumpType == 'attack' && !character.isAboveGround() && character.isColliding(this)) {
-            this.world.hurtCharacter(ENDBOSS_JUMP_DAMAGE);
+            this.world.hurtCharacter(this.settings.jumpDamage);
         }
     }
 
@@ -304,7 +311,7 @@ class Endboss extends MovableObjects {
      * @returns {boolean} true, wenn der Endboss ein Ei werfen soll
      */
     canThrow() {
-        let isCooledDown = new Date().getTime() - this.lastThrowTime > ENDBOSS_THROW_COOLDOWN;
+        let isCooledDown = new Date().getTime() - this.lastThrowTime > this.settings.throwCooldown;
         let gap = this.getGapToCharacter();
         return isCooledDown && !this.world.character.isDead() && gap >= ENDBOSS_ATTACK_RANGE && gap < ENDBOSS_THROW_RANGE;
     }
@@ -332,7 +339,7 @@ class Endboss extends MovableObjects {
         let beakY = this.positionY + 85;
         let bodyRight = this.positionX + this.width - this.offset.right;
         let x = this.otherDirection ? bodyRight + headForward - eggWidth / 2 : this.getBodyLeft() - headForward - eggWidth / 2;
-        return new Egg(x, beakY, this.getCenterX(this.world.character));
+        return new Egg(x, beakY, this.getCenterX(this.world.character), this.settings.eggDamage);
     }
 
     finishThrow() {
@@ -345,7 +352,7 @@ class Endboss extends MovableObjects {
      * @returns {boolean} true, wenn der Endboss angreifen soll
      */
     canAttack() {
-        let isCooledDown = new Date().getTime() - this.lastAttackTime > ENDBOSS_ATTACK_COOLDOWN;
+        let isCooledDown = new Date().getTime() - this.lastAttackTime > this.settings.attackCooldown;
         return isCooledDown && !this.world.character.isDead() && this.getGapToCharacter() < ENDBOSS_ATTACK_RANGE;
     }
 
@@ -366,7 +373,7 @@ class Endboss extends MovableObjects {
         }
         if (this.onceFrame >= 4 && this.onceFrame <= 5 && !this.hasPecked && this.getGapToCharacter() < ENDBOSS_PECK_REACH) {
             this.hasPecked = true;
-            this.world.hurtCharacter(ENDBOSS_PECK_DAMAGE);
+            this.world.hurtCharacter(this.settings.peckDamage);
         }
     }
 
@@ -425,7 +432,7 @@ class Endboss extends MovableObjects {
             return;
         }
         if (this.getGapToCharacter() < ENDBOSS_STOP_GAP) return;
-        this.speed = ENDBOSS_WALK_SPEED;
+        this.speed = this.settings.walkSpeed;
         distance > 0 ? this.moveRight() : this.moveLeft();
         this.stayInTerritory();
     }
