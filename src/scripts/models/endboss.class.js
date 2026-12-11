@@ -42,12 +42,23 @@ class Endboss extends MovableObjects {
         'assets/imgs/enemies/endboss/alert/4.png'
     ];
 
+    // zweimal hintereinander: so lange (ca. 0,7 s) ist er nach einem Treffer unverwundbar
+    hurtImages = [
+        'assets/imgs/enemies/endboss/hurt/1.png',
+        'assets/imgs/enemies/endboss/hurt/2.png',
+        'assets/imgs/enemies/endboss/hurt/3.png',
+        'assets/imgs/enemies/endboss/hurt/1.png',
+        'assets/imgs/enemies/endboss/hurt/2.png',
+        'assets/imgs/enemies/endboss/hurt/3.png'
+    ];
+
     constructor(x) {
         super().loadImage(this.walkImages[0]);
         this.positionX = x - ENDBOSS_FRAME_PADDING;
         this.homeX = this.getBodyLeft();
         this.loadImages(this.walkImages);
         this.loadImages(this.alertImages);
+        this.loadImages(this.hurtImages);
         this.animate();
     }
 
@@ -117,14 +128,22 @@ class Endboss extends MovableObjects {
         return this.homeX - ENDBOSS_TERRITORY;
     }
 
-    // auf dem Rückweg verletzt er nicht und kann nicht getroffen werden
+    // auf dem Rückweg und während der Hurt-Animation verletzt er nicht
     isHarmless() {
-        return this.state == 'return';
+        return this.state == 'return' || this.state == 'hurt';
     }
 
+    /**
+     * Chili-Treffer: zieht Leben ab und spielt die Hurt-Animation. Auf dem Rückweg
+     * und während der Hurt-Animation zählen Treffer nicht.
+     * @param {number} damage - abgezogene Lebenspunkte
+     */
     hit(damage) {
-        if (this.state == 'return') return;
+        if (this.state == 'return' || this.state == 'hurt') return;
         super.hit(damage);
+        if (!this.isDead()) {
+            this.setState('hurt');
+        }
     }
 
     /**
@@ -167,6 +186,8 @@ class Endboss extends MovableObjects {
     updateAnimation() {
         if (this.state == 'alert') {
             this.playOnce(this.alertImages, () => this.setState('walk'));
+        } else if (this.state == 'hurt') {
+            this.playOnce(this.hurtImages, () => this.setState('walk'));
         } else if (this.state == 'walk' || this.state == 'return') {
             this.playAnimation(this.walkImages);
         } else {
