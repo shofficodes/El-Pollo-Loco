@@ -1,3 +1,5 @@
+const STOMP_BOUNCE = 15;   // Rückstoß nach oben, wenn der Character auf einen Gegner springt
+
 class World {
     character = new Character();
     level = currentLevel;
@@ -181,19 +183,20 @@ class World {
         this.thrownObjects.push(chili);
     }
 
-    // Küken werden besiegt, wenn der Character von oben auf sie fällt
+    // Gegner, auf die der Character von oben fällt, werden getroffen (Küken: sofort besiegt, Huhn: 2 Sprünge)
+    // Kettensprünge: nach jedem Treffer prallt der Character ab und kann direkt auf den nächsten (oder denselben) Gegner fallen
     checkStomps() {
-        this.level.enemies.forEach((enemy) => {
-            if (enemy instanceof Chick && !this.character.isDead() && enemy.canBeStompedBy(this.character)) {
-                enemy.stomp();
-                this.character.speedY = CHICK_STOMP_BOUNCE;
-            }
-        });
+        if (this.character.isDead()) return;
+        let enemy = this.level.enemies.find(e => e.canBeStompedBy(this.character));
+        if (enemy) {
+            enemy.stomp();
+            this.character.speedY = STOMP_BOUNCE;
+        }
     }
 
-    // zerdrückte Küken und Küken, auf die der Character gerade fällt, verletzen nicht
+    // Gegner verletzen nicht, wenn sie gerade getroffen/besiegt werden oder der Character auf sie fällt
     isHarmless(enemy) {
-        return enemy instanceof Chick && (enemy.isSquashed || enemy.canBeStompedBy(this.character));
+        return enemy.isHarmless() || enemy.canBeStompedBy(this.character);
     }
 
     checkCollisions() {

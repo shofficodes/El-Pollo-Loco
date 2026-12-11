@@ -1,7 +1,6 @@
 const CHICK_MIN_SPEED = 1.38;         // Küken sind deutlich schneller als Hühner (0.15 - 0.65)
 const CHICK_SPEED_RANGE = 0.69;       // ergibt 1.38 - 2.07
 const CHICK_SQUASH_DURATION = 600;    // so lange bleibt das plattgedrückte Küken liegen (ms)
-const CHICK_STOMP_BOUNCE = 15;        // Rückstoß nach oben, wenn der Character auf ein Küken springt
 
 class Chick extends MovableObjects {
     walkImages = [
@@ -50,8 +49,12 @@ class Chick extends MovableObjects {
      * @returns {boolean} true, wenn das Küken zerdrückt wird
      */
     canBeStompedBy(character) {
-        let isFalling = character.speedY < 0 && character.isAboveGround();
-        return !this.isSquashed && isFalling && character.isColliding(this);
+        return !this.isSquashed && character.isFallingOn(this);
+    }
+
+    // zerdrückte Küken verletzen nicht mehr
+    isHarmless() {
+        return this.isSquashed;
     }
 
     /**

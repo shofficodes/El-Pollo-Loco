@@ -69,6 +69,24 @@ class MovableObjects extends DrawableObject {
         return this.positionX + this.width < 0;
     }
 
+    // Standard: Gegner lassen sich nicht zertreten und verletzen immer (Huhn und Küken überschreiben das)
+    canBeStompedBy(character) {
+        return false;
+    }
+
+    isHarmless() {
+        return false;
+    }
+
+    /**
+     * Prüft, ob dieses Objekt gerade von oben auf ein anderes fällt.
+     * @param {MovableObjects} target - das Objekt darunter
+     * @returns {boolean} true, wenn es fällt und das Ziel berührt
+     */
+    isFallingOn(target) {
+        return this.speedY < 0 && this.isAboveGround() && this.isColliding(target);
+    }
+
     isHurt() {
         let timepassed = new Date().getTime() - this.lastHit;
         timepassed = timepassed / 500;
