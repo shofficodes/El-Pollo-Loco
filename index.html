@@ -120,14 +120,20 @@
                         <span data-i18n="mute">Stummschalten</span>
                         <input type="checkbox" class="toggle">
                     </label>
-                    <label class="option-row">
+                    <div class="option-row">
                         <span data-i18n="difficulty">Schwierigkeit</span>
-                        <select class="option-select" data-setting="difficulty" onchange="changeSetting(this)">
-                            <option value="easy" data-i18n="easy">Leicht</option>
-                            <option value="normal" data-i18n="normal">Normal</option>
-                            <option value="hard" data-i18n="hard">Schwer</option>
-                        </select>
-                    </label>
+                        <div id="difficultySelect" class="custom-select">
+                            <button class="option-btn custom-select-btn" onclick="toggleDifficultyList(event)">
+                                <span id="difficultyLabel" data-i18n="normal">Normal</span>
+                                <span class="custom-select-arrow">&#9662;</span>
+                            </button>
+                            <ul id="difficultyList" class="custom-select-list d-none">
+                                <li data-value="easy" data-i18n="easy" onclick="selectDifficulty('easy')">Leicht</li>
+                                <li data-value="normal" data-i18n="normal" onclick="selectDifficulty('normal')">Normal</li>
+                                <li data-value="hard" data-i18n="hard" onclick="selectDifficulty('hard')">Schwer</li>
+                            </ul>
+                        </div>
+                    </div>
                     <label class="option-row">
                         <span data-i18n="fullscreen">Vollbild</span>
                         <input type="checkbox" class="toggle" id="fullscreenToggle" onchange="setFullscreen(this.checked)">

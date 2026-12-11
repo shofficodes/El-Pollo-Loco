@@ -1,3 +1,4 @@
+const DIFFICULTY_DAMAGE_FACTORS = { easy: 0.5, normal: 1, hard: 1.5 };   // Schaden, den Pepe nimmt, je nach Option "Schwierigkeit"
 const STOMP_BOUNCE = 15;   // Rückstoß nach oben, wenn der Character auf einen Gegner springt
 
 class World {
@@ -16,6 +17,7 @@ class World {
     coinCounter = new CoinCounter(this.level.coinsTotal);
     thrownObjects = [];
     eggs = [];             // vom Endboss geworfene Eier
+    damageFactor = DIFFICULTY_DAMAGE_FACTORS[loadSettings().difficulty];
     throwKeyWasPressed = false;
     isWon = false;
     masterCoin = null;
@@ -232,7 +234,7 @@ class World {
      */
     hurtCharacter(damage = 10, source) {
         if (this.isWon || this.character.isDead()) return;
-        this.character.hit(damage);
+        this.character.hit(Math.round(damage * this.damageFactor));
         this.statusBar.setPercentage(this.character.hp);
         if (!this.character.isDead()) {
             this.character.knockBack(source ? this.getHitboxCenterX(source) : undefined);

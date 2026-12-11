@@ -534,7 +534,6 @@ canvas{
     accent-color: #e07b39;
 }
 
-.option-select,
 .option-btn {
     font-family: inherit;
     font-size: 18px;
@@ -828,4 +827,55 @@ canvas{
 /* im Menü rutschen die Sprach-Flaggen unter die FPS-Anzeige */
 .fps-counter:not(.d-none) ~ .menu .language-switch {
     top: 36px;
+}
+
+/* ---------- eigenes Dropdown (Schwierigkeit) ---------- */
+
+.custom-select {
+    position: relative;
+}
+
+.custom-select-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 110px;
+    justify-content: space-between;
+}
+
+.custom-select-arrow {
+    color: #ffd23f;
+}
+
+.custom-select-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 5;
+    min-width: 100%;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    background-color: #3b1f0e;
+    border: 3px solid #ffd23f;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.custom-select-list li {
+    padding: 2px 14px;
+    font-size: 18px;
+    color: #fff4d6;
+    cursor: pointer;
+}
+
+.custom-select-list li:hover {
+    background-color: #e07b39;
+}
+
+.custom-select-list li.selected {
+    color: #ffd23f;
+}
+
+.custom-select-list li.selected::before {
+    content: '\25B8  ';
 }

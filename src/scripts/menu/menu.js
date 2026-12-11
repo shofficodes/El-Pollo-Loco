@@ -206,8 +206,39 @@ function initOptions() {
             input.value = value;
         }
     });
+    renderDifficulty(settings.difficulty);
     applySettings(settings);
 }
+
+/**
+ * Zeigt die gewählte Schwierigkeit im eigenen Dropdown an (Text und Markierung in der Liste).
+ * @param {string} difficulty - easy | normal | hard
+ */
+function renderDifficulty(difficulty) {
+    let label = document.getElementById('difficultyLabel');
+    label.dataset.i18n = difficulty;
+    label.textContent = t(difficulty);
+    document.querySelectorAll('#difficultyList li').forEach(item => {
+        item.classList.toggle('selected', item.dataset.value == difficulty);
+    });
+}
+
+// öffnet bzw. schließt die Liste; der Klick soll nicht gleich das Schließen per Klick daneben auslösen
+function toggleDifficultyList(event) {
+    event.stopPropagation();
+    document.getElementById('difficultyList').classList.toggle('d-none');
+}
+
+function selectDifficulty(difficulty) {
+    saveSetting('difficulty', difficulty);
+    renderDifficulty(difficulty);
+    document.getElementById('difficultyList').classList.add('d-none');
+}
+
+// Klick irgendwo anders schließt die Liste
+document.addEventListener('click', () => {
+    document.getElementById('difficultyList').classList.add('d-none');
+});
 
 /**
  * Speichert eine geänderte Einstellung und wendet sie sofort an.
