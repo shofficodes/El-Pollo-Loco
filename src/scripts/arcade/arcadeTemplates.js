@@ -17,5 +17,21 @@ function arcadeGameTemplate(game, index, isSelected) {
                 <span class="game-list__num">${String(index + 1).padStart(2, '0')}</span>
                 <span>${game.title}</span>
             </button>
+            ${game.previews ? arcadePreviewTemplate(game.previews) : ''}
         </li>`;
+}
+
+
+/**
+ * HTML für die Vorschaubilder unter einem Spiel.
+ * @param {{src: string, label: string}[]} previews - Bilder mit Beschriftung
+ * @returns {string} HTML der Vorschau
+ */
+function arcadePreviewTemplate(previews) {
+    let figures = previews.map(preview => `
+        <figure class="game-preview__item">
+            <img src="${preview.src}" alt="Vorschau ${preview.label}">
+            <figcaption>${preview.label}</figcaption>
+        </figure>`).join('');
+    return `<div class="game-preview" aria-hidden="true">${figures}</div>`;
 }

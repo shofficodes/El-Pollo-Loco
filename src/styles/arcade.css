@@ -282,3 +282,36 @@
 .game-list__item.is-locked {
     opacity: 0.5;
 }
+
+/* Vorschaubilder unter einem Spiel */
+.game-preview {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 10px 0 6px;
+}
+
+.game-preview__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.game-preview__item img {
+    display: block;
+    width: 228px;
+    border: 4px solid var(--outline);
+    border-radius: 10px;
+    box-shadow: 0 5px 0 var(--outline);
+    image-rendering: pixelated;
+}
+
+.game-preview__item figcaption {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--outline);
+}
