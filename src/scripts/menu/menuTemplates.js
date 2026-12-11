@@ -37,10 +37,11 @@ function levelProgressTemplate(levelId) {
 }
 
 function shopItemTemplate(item) {
+    let name = getItemName(item);
     return `
         <div class="shop-item">
-            <img class="shop-item-img" src="${item.img}" style="filter: ${item.filter}" alt="${item.name}">
-            <span class="shop-item-name">${item.name}</span>
+            <img class="shop-item-img" src="${item.img}" style="filter: ${item.filter}" alt="${name}">
+            <span class="shop-item-name">${name}</span>
             ${shopActionTemplate(item)}
         </div>`;
 }

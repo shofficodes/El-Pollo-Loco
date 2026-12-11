@@ -44,7 +44,11 @@ const TRANSLATIONS = {
         resetFinalTitle: 'Bist du sicher?',
         resetFinalInfo: 'Willst du deinen gesamten Spielstand endgültig löschen? Das kann nicht rückgängig gemacht werden.',
         deleteForever: 'Endgültig löschen',
-        cancel: 'Abbrechen'
+        cancel: 'Abbrechen',
+        gameOver: 'Game Over',
+        youWin: 'Gewonnen!',
+        nextLevel: 'Nächstes Level',
+        cactus: 'Kaktus'
     },
     en: {
         start: 'Start',
@@ -90,6 +94,10 @@ const TRANSLATIONS = {
         resetFinalTitle: 'Are you sure?',
         resetFinalInfo: 'Do you really want to delete your entire save game permanently? This cannot be undone.',
         deleteForever: 'Delete forever',
-        cancel: 'Cancel'
+        cancel: 'Cancel',
+        gameOver: 'Game Over',
+        youWin: 'You Win!',
+        nextLevel: 'Next Level',
+        cactus: 'Cactus'
     }
 };

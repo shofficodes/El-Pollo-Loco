@@ -5,7 +5,8 @@
 //   completedLevels: { "level1": true },
 //   unlockedItems:   ["rosa", "jalapeno"],
 //   equippedItems:   { character: "rosa", weapon: "chili" },
-//   chapterBonuses:  { "chapter1": 50 }
+//   chapterBonuses:  { "chapter1": 50 },
+//   language:        "en"
 // }
 const STORAGE_KEY = 'pepe-and-the-chicken-chaos';
 
@@ -109,7 +110,20 @@ function getTotalBonusCoins() {
     return Object.values(loadSaveData().chapterBonuses).reduce((sum, coins) => sum + coins, 0);
 }
 
-// löscht den gesamten Spielstand
+// gewählte Sprache ('de' oder 'en'), undefined, solange noch keine gewählt wurde
+function loadLanguage() {
+    return loadSaveData().language;
+}
+
+function saveLanguage(language) {
+    let saveData = loadSaveData();
+    saveData.language = language;
+    writeSaveData(saveData);
+}
+
+// löscht den gesamten Spielstand, die gewählte Sprache bleibt erhalten
 function resetSaveData() {
+    let language = loadLanguage();
     localStorage.removeItem(STORAGE_KEY);
+    if (language) saveLanguage(language);
 }

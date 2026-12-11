@@ -1,4 +1,4 @@
-let currentLanguage = 'de';
+let currentLanguage = loadLanguage() || 'de';
 let currentShopTab = 'characters';
 let justUnlockedItemId = null;   // nur dieser Gegenstand zeigt kurz "Freigeschaltet"
 const UNLOCKED_MESSAGE_DURATION = 3000;
@@ -82,6 +82,7 @@ function t(key) {
 
 function setLanguage(language) {
     currentLanguage = language;
+    saveLanguage(language);
     document.documentElement.lang = language;
     document.querySelectorAll('[data-i18n]').forEach(element => {
         element.textContent = t(element.dataset.i18n);
@@ -111,6 +112,11 @@ function getCoinBalance() {
         .filter(item => unlockedItems.includes(item.id))
         .reduce((sum, item) => sum + item.price, 0);
     return getTotalCollectedCoins() + getTotalBonusCoins() - spent;
+}
+
+// übersetzbarer Name (nameKey) oder Eigenname (name)
+function getItemName(item) {
+    return item.nameKey ? t(item.nameKey) : item.name;
 }
 
 function isItemOwned(item) {

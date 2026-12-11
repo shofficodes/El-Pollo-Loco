@@ -8,6 +8,7 @@ const CHAPTERS = [
 // id wird zum Speichern der Freischaltung genutzt, darf sich also nicht mehr ändern
 // filter färbt den Standard-Character als Platzhalter um, bis es eigene Sprites gibt (gilt auch im Spiel)
 // requiredMasterCoins: so viele MasterCoins braucht man, bevor der Gegenstand kaufbar ist (werden nicht verbraucht)
+// nameKey: Name wird übersetzt (t(nameKey)), sonst gilt name als Eigenname in beiden Sprachen
 // throwImg ersetzt im Spiel die Chili-Rotation durch ein eigenes Bild
 const SHOP_CHARACTERS = [
     { id: 'pepe', name: 'Pepe', price: 0, img: 'assets/imgs/character/walk/walk_1.png', filter: 'none', owned: true },
@@ -19,7 +20,7 @@ const SHOP_CHARACTERS = [
 const SHOP_WEAPONS = [
     { id: 'chili', name: 'Chili', price: 0, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'none', owned: true },
     { id: 'jalapeno', name: 'Jalapeño', requiredMasterCoins: 3, price: 30, img: 'assets/imgs/throwable/rotation/rotation_1.png', filter: 'hue-rotate(100deg)', owned: false },
-    { id: 'kaktus', name: 'Kaktus', requiredMasterCoins: 6, price: 60, img: 'assets/imgs/backgrounds/objects/cactus_small.png', throwImg: 'assets/imgs/backgrounds/objects/cactus_small.png', filter: 'none', owned: false }
+    { id: 'kaktus', nameKey: 'cactus', requiredMasterCoins: 6, price: 60, img: 'assets/imgs/backgrounds/objects/cactus_small.png', throwImg: 'assets/imgs/backgrounds/objects/cactus_small.png', filter: 'none', owned: false }
 ];
 
 // Standard-Gegenstände, solange nichts anderes ausgewählt ist
