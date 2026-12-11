@@ -61,7 +61,7 @@ class Character extends MovableObjects {
     animate() {
         setStoppableInterval(() => {
             if (this.isDead()) return;
-            if (this.world.keyboard.left && this.positionX > 0) {
+            if (this.world.keyboard.left && this.positionX > this.world.level.levelStartX) {
                 this.moveLeft();
                 this.otherDirection = true;
             }

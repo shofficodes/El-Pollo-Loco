@@ -5,6 +5,11 @@ let currentLevelNumber = 1;
 const BACKGROUND_WIDTH = 719;                                   // Breite eines Hintergrund-Abschnitts
 const LEVEL_SEGMENTS = 6;                                       // Levellänge in Hintergrund-Abschnitten
 const LEVEL_END_X = BACKGROUND_WIDTH * LEVEL_SEGMENTS;          // so weit kann der Character laufen
+const LEVEL_START_X = -Math.round(BACKGROUND_WIDTH / 3);        // 1/3 Abschnitt links vom Start zum Ausweichen
+const CHARACTER_START_X = 50;                                   // Startposition des Characters (DrawableObject)
+const CAMERA_OFFSET_X = 100;                                    // Character steht 100 px vom linken Canvas-Rand (character.class.js)
+const ENEMY_SPAWN_CANVAS_X = 490;                               // rechte Kante der Pause-Buttons im Canvas ((720 + 260) / 2)
+const ENEMY_SPAWN_MIN_X = CHARACTER_START_X - CAMERA_OFFSET_X + ENEMY_SPAWN_CANVAS_X;   // = 440, kein Gegner direkt vor den Füßen
 const LEVEL_CHICKENS = 3 * LEVEL_SEGMENTS;                      // 3 Chickens pro Abschnitt
 const LEVEL_CHICKS = Math.round(LEVEL_SEGMENTS * 1.2);          // ca. 1,2 Küken pro Abschnitt (schnell, durch Draufspringen oder Chili besiegbar)
 const LEVEL_CHILIS = Math.ceil(LEVEL_CHICKENS * 4 / 3);         // Boden-Chilis: 4 Munition pro 3 Chickens
@@ -47,17 +52,18 @@ function createLevel(config) {
     let missingCoins = LEVEL_COINS - loadSavedCoins(config.id);   // bereits gesicherte Coins werden nicht neu gespawnt
     return new Level(
         [
-            ...Chicken.spawnRandom(LEVEL_CHICKENS, 200, LEVEL_END_X - 19),
-            ...Chick.spawnRandom(LEVEL_CHICKS, 600, LEVEL_END_X - 19),
+            ...Chicken.spawnRandom(LEVEL_CHICKENS, ENEMY_SPAWN_MIN_X, LEVEL_END_X - 19),
+            ...Chick.spawnRandom(LEVEL_CHICKS, ENEMY_SPAWN_MIN_X, LEVEL_END_X - 19),
             new Endboss(LEVEL_END_X + 1)
         ],
-        Clouds.spawnRandom(clouds, 0, LEVEL_END_X - 19, LEVEL_CLOUDS_PER_SCREEN),
+        Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, LEVEL_END_X - 19, LEVEL_CLOUDS_PER_SCREEN),
         createBackgroundObjects(layers, -1, LEVEL_SEGMENTS),
         ThrowableObject.spawnRandom(LEVEL_CHILIS, 200, LEVEL_END_X - 19),
         LEVEL_END_X,
         Coin.spawnRandom(missingCoins, 200, LEVEL_END_X - 19),
         LEVEL_COINS,
-        config.id
+        config.id,
+        LEVEL_START_X
     );
 }
 

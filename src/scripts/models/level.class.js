@@ -4,11 +4,12 @@ class Level {
     backgroundObjects;
     throwableObjects;
     levelEndX;
+    levelStartX;
     coins;
     coinsTotal;
     id;
 
-    constructor(enemies, clouds, backgroundObjects, throwableObjects, levelEndX, coins = [], coinsTotal = 0, id = '') {
+    constructor(enemies, clouds, backgroundObjects, throwableObjects, levelEndX, coins = [], coinsTotal = 0, id = '', levelStartX = 0) {
         this.enemies = enemies;
         this.clouds = clouds;
         this.backgroundObjects = backgroundObjects;
@@ -17,5 +18,6 @@ class Level {
         this.coins = coins;
         this.coinsTotal = coinsTotal;
         this.id = id;
+        this.levelStartX = levelStartX;
     }
 }
