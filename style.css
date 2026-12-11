@@ -122,6 +122,11 @@ canvas{
     grid-column: 1 / -1;
 }
 
+/* im Raster füllt jeder Button seine Spalte; die feste Breite von .pause-btn (260px) wäre zu zweit breiter als 440px */
+.end-screen-buttons .pause-btn {
+    width: auto;
+}
+
 .you-win {
     background-color: rgba(255, 200, 90, 0.2);
 }
