@@ -6,6 +6,22 @@ const UNLOCKED_MESSAGE_DURATION = 3000;
 function initMenu() {
     setLanguage(currentLanguage);
     showMenuScreen('mainMenu');
+    document.getElementById('quitBtn').classList.toggle('d-none', !isStartedFromArcade());
+}
+
+/**
+ * Prüft, ob das Spiel aus dem Arcade-Automaten gestartet wurde (URL enthält ?from=arcade).
+ * @returns {boolean} true, wenn der Beenden-Button zurück zum Arcade führen kann
+ */
+function isStartedFromArcade() {
+    return new URLSearchParams(window.location.search).get('from') === 'arcade';
+}
+
+/**
+ * Verlässt das Spiel und kehrt zum Arcade-Automaten zurück (Repo arcade-machine, Spiel liegt in games/).
+ */
+function quitToArcade() {
+    window.location.href = '../../index.html';
 }
 
 function showMenuScreen(screenId) {
