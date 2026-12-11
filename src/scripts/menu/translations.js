@@ -58,7 +58,20 @@ const TRANSLATIONS = {
         nextLevel: 'Nächstes Level',
         cactus: 'Kaktus',
         rotateDevice: 'Bitte dreh dein Gerät',
-        rotateDeviceHint: 'Das Spiel läuft nur im Querformat.'
+        rotateDeviceHint: 'Das Spiel läuft nur im Querformat.',
+        imprint: 'Impressum',
+        imprintProviderTitle: 'Angaben gemäß § 5 DDG',
+        imprintCountry: 'Deutschland',
+        imprintContactTitle: 'Kontakt',
+        imprintEmail: 'E-Mail',
+        imprintResponsibleTitle: 'Verantwortlich für den Inhalt',
+        imprintSameAddress: 'Anschrift wie oben',
+        imprintProjectTitle: 'Über dieses Projekt',
+        imprintProjectText: 'Dieses Spiel ist ein nicht-kommerzielles Lernprojekt, entstanden im Rahmen einer Weiterbildung bei der Developer Akademie.',
+        imprintCreditsTitle: 'Grafiken und Schriften',
+        imprintCreditsText: 'Pixel-Art selbst erstellt. Schriften: Bungee, Jersey 10 und Silkscreen (SIL Open Font License).',
+        imprintLiabilityTitle: 'Haftung für Links',
+        imprintLiabilityText: 'Für die Inhalte externer Seiten, auf die verlinkt wird, sind ausschließlich deren Betreiber verantwortlich.'
     },
     en: {
         start: 'Start',
@@ -118,6 +131,19 @@ const TRANSLATIONS = {
         nextLevel: 'Next Level',
         cactus: 'Cactus',
         rotateDevice: 'Please turn your device',
-        rotateDeviceHint: 'The game only works in landscape mode.'
+        rotateDeviceHint: 'The game only works in landscape mode.',
+        imprint: 'Legal Notice',
+        imprintProviderTitle: 'Information according to § 5 DDG',
+        imprintCountry: 'Germany',
+        imprintContactTitle: 'Contact',
+        imprintEmail: 'Email',
+        imprintResponsibleTitle: 'Responsible for the content',
+        imprintSameAddress: 'address as above',
+        imprintProjectTitle: 'About this project',
+        imprintProjectText: 'This game is a non-commercial learning project, created as part of a training program at the Developer Akademie.',
+        imprintCreditsTitle: 'Graphics and fonts',
+        imprintCreditsText: 'Pixel art made by myself. Fonts: Bungee, Jersey 10 and Silkscreen (SIL Open Font License).',
+        imprintLiabilityTitle: 'Liability for links',
+        imprintLiabilityText: 'The operators of linked external pages are solely responsible for their content.'
     }
 };

@@ -8,6 +8,7 @@ function initMenu() {
     initOptions();
     showMenuScreen('mainMenu');
     document.getElementById('quitBtn').classList.toggle('d-none', !isStartedFromArcade());
+    document.querySelector('.imprint-link').href = 'imprint.html' + window.location.search;   // ?from=arcade bleibt erhalten
 }
 
 /**
