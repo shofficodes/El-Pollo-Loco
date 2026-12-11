@@ -2,5 +2,9 @@
 // Standardregeln stehen in levelFactory.js; hier optional überschreibbar: segments, chickens, chicks, chilis, speed
 const LEVEL1_CONFIG = {
     id: 'level1',                                              // Schlüssel für gespeicherte Coins und Fortschritt
-    backgroundFolder: 'assets/imgs/backgrounds/level1'
+    backgroundFolder: 'assets/imgs/backgrounds/level1',
+    segments: 4,                                               // Levellänge in Hintergrund-Abschnitten
+    chickens: 8,
+    chicks: 0,
+    speed: 0.9                                                 // Tempo-Faktor für Chickens und Küken
 };
