@@ -12,6 +12,7 @@ class World {
     animationFrameId;
     statusBar = new StatusBar();
     chiliBar = new ChiliStatusBar();
+    endbossBar = new EndbossStatusBar();
     coinCounter = new CoinCounter(this.level.coinsTotal);
     thrownObjects = [];
     eggs = [];             // vom Endboss geworfene Eier
@@ -263,11 +264,20 @@ class World {
         this.chiliBar.draw(this.ctx);   // eigenes Zeichnen: Icon zeigt die ausgewählte Waffe
         this.addToMap(this.coinCounter);
         this.coinCounter.drawText(this.ctx);
+        this.drawEndbossBar();
 
         let self = this;
         this.animationFrameId = requestAnimationFrame(function() {
             self.draw();
         });
+    }
+
+    // die Lebensanzeige des Endbosses erscheint erst, wenn der Kampf beginnt
+    drawEndbossBar() {
+        let endboss = this.level.enemies.find(enemy => enemy instanceof Endboss);
+        if (!endboss || !endboss.isFighting()) return;
+        this.endbossBar.setPercentage(endboss.getHealthPercentage());
+        this.addToMap(this.endbossBar);
     }
 
     addObjectsToMap(objects) {

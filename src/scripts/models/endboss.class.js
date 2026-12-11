@@ -471,6 +471,18 @@ class Endboss extends MovableObjects {
         return this.homeX - ENDBOSS_TERRITORY;
     }
 
+    // sobald er den Character bemerkt hat, bis er wieder ruhig am Startpunkt steht
+    isFighting() {
+        return this.state != 'idle';
+    }
+
+    /**
+     * @returns {number} Leben in Prozent für die Statusbar (im Tod 0, obwohl hp erst nach der Animation auf 0 geht)
+     */
+    getHealthPercentage() {
+        return this.state == 'dead' ? 0 : this.hp / ENDBOSS_HP * 100;
+    }
+
     // auf dem Rückweg, während der Hurt-Animation und im Tod kann er nicht getroffen werden
     isInvulnerable() {
         return this.state == 'return' || this.state == 'hurt' || this.state == 'dead';
