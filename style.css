@@ -741,3 +741,72 @@ canvas{
 .chapter-dialog-box h2 {
     text-transform: uppercase;
 }
+
+/* ---------- Anleitung ---------- */
+
+.guide-dialog-box {
+    position: relative;
+    max-width: 560px;
+    gap: 14px;
+}
+
+.guide-dialog-box h2 {
+    font-size: 48px;
+}
+
+.dialog-close-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    font-family: inherit;
+    font-size: 26px;
+    line-height: 1;
+    color: #fff4d6;
+    background-color: #b03030;
+    border: 3px solid #1d1d28;
+    cursor: pointer;
+}
+
+.dialog-close-btn:hover {
+    background-color: #d04040;
+}
+
+.guide-controls {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 20px;
+    row-gap: 8px;
+    font-size: 24px;
+    color: #fff4d6;
+}
+
+.guide-keys {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.guide-dialog-box kbd {
+    min-width: 36px;
+    padding: 0 8px;
+    font-family: inherit;
+    font-size: 22px;
+    text-align: center;
+    color: #fff4d6;
+    background-color: #464654;
+    border: 3px solid #1d1d28;
+    box-shadow: 0 3px 0 #1d1d28;
+}
+
+.guide-tips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 20px;
+    line-height: 1.4;
+    color: #ffd23f;
+    text-align: center;
+}

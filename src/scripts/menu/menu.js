@@ -194,6 +194,19 @@ function renderShop() {
 // --- Spielstand zurücksetzen (zwei Schritte: Hinweis, dann endgültige Nachfrage) ---
 let resetStep = 1;
 
+function openGuideDialog() {
+    document.getElementById('guideDialog').classList.remove('d-none');
+}
+
+function closeGuideDialog() {
+    document.getElementById('guideDialog').classList.add('d-none');
+}
+
+// Esc schließt die Anleitung (im Menü gibt es keine Pause, die Esc sonst belegt)
+window.addEventListener('keydown', (e) => {
+    if (e.key == 'Escape') closeGuideDialog();
+});
+
 function openResetDialog() {
     resetStep = 1;
     renderResetDialog();
