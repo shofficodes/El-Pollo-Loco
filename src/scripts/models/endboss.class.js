@@ -1,5 +1,8 @@
 const ENDBOSS_HP = 5;                // so viele Chili-Treffer braucht der Endboss
 const ENDBOSS_FRAME_PADDING = 47;    // leerer Rand links im Frame (Platz für Ausfallschritte), wird beim Platzieren ausgeglichen
+const ENDBOSS_WALK_SPEED = 1.5;      // Pixel pro Frame (60 fps), Pepe läuft 5
+const ENDBOSS_RETURN_SPEED = 8;      // schneller als Pepe: er kann den Boss auf dem Rückweg nicht einholen
+const ENDBOSS_TERRITORY = 720 * 1.5; // Revier: 1,5 Canvasbreiten links vom Startpunkt
 const ENDBOSS_SIGHT_DISTANCE = 420;  // so nah muss der Character kommen, damit der Endboss ihn bemerkt (Abstand Character bis Schnabel)
 
 class Endboss extends MovableObjects {
@@ -8,7 +11,8 @@ class Endboss extends MovableObjects {
 
     positionY = 200;
     hp = ENDBOSS_HP;
-    state = 'idle';       // idle | alert | walk | attack | throw | jump | hurt | dead
+    state = 'idle';       // idle | alert | walk | return | attack | throw | jump | hurt | dead
+    homeX;                // Startpunkt (linke Kante der Hitbox), hierhin kehrt er zurück
     world;                // wird von der World gesetzt, damit der Endboss den Character sieht
 
     offset = {
@@ -41,6 +45,7 @@ class Endboss extends MovableObjects {
     constructor(x) {
         super().loadImage(this.walkImages[0]);
         this.positionX = x - ENDBOSS_FRAME_PADDING;
+        this.homeX = this.getBodyLeft();
         this.loadImages(this.walkImages);
         this.loadImages(this.alertImages);
         this.animate();
@@ -57,7 +62,93 @@ class Endboss extends MovableObjects {
     updateBehavior() {
         if (this.state == 'idle' && this.seesCharacter()) {
             this.setState('alert');
+        } else if (this.state == 'walk') {
+            this.walkTowardsCharacter();
+        } else if (this.state == 'return') {
+            this.returnHome();
         }
+    }
+
+    /**
+     * Dreht sich zum Character und läuft auf ihn zu, bis er direkt vor ihm steht.
+     * Verlässt der Character das Revier, kehrt der Endboss zum Startpunkt zurück.
+     */
+    walkTowardsCharacter() {
+        if (this.getCenterX(this.world.character) < this.getTerritoryLeft()) {
+            this.setState('return');
+            return;
+        }
+        let distance = this.getCenterX(this.world.character) - this.getCenterX(this);
+        this.faceRight(distance > 0);
+        if (Math.abs(distance) < ENDBOSS_WALK_SPEED) return;
+        this.speed = ENDBOSS_WALK_SPEED;
+        distance > 0 ? this.moveRight() : this.moveLeft();
+        this.positionX += Math.max(0, this.getTerritoryLeft() - this.getBodyLeft());   // nicht aus dem Revier laufen
+    }
+
+    /**
+     * Läuft schnell zum Startpunkt zurück. Dort schaut er wieder nach links und wartet,
+     * bis der Character erneut in Sichtweite kommt.
+     */
+    returnHome() {
+        let distance = this.homeX - this.getBodyLeft();
+        this.faceRight(distance > 0);
+        if (Math.abs(distance) <= ENDBOSS_RETURN_SPEED) {
+            this.positionX += distance;
+            this.faceRight(false);
+            this.setState('idle');
+            return;
+        }
+        this.speed = ENDBOSS_RETURN_SPEED;
+        distance > 0 ? this.moveRight() : this.moveLeft();
+    }
+
+    /**
+     * @returns {number} linke Kante der Hitbox
+     */
+    getBodyLeft() {
+        return this.positionX + this.offset.left;
+    }
+
+    /**
+     * @returns {number} linke Grenze des Reviers, weiter läuft der Endboss nicht
+     */
+    getTerritoryLeft() {
+        return this.homeX - ENDBOSS_TERRITORY;
+    }
+
+    // auf dem Rückweg verletzt er nicht und kann nicht getroffen werden
+    isHarmless() {
+        return this.state == 'return';
+    }
+
+    hit(damage) {
+        if (this.state == 'return') return;
+        super.hit(damage);
+    }
+
+    /**
+     * Liefert die Mitte der Hitbox auf der x-Achse.
+     * @param {MovableObjects} object - Character oder Endboss
+     * @returns {number} x-Position der Hitbox-Mitte
+     */
+    getCenterX(object) {
+        let hitboxWidth = object.width - object.offset.left - object.offset.right;
+        return object.positionX + object.offset.left + hitboxWidth / 2;
+    }
+
+    /**
+     * Dreht den Endboss nach rechts oder links. Das Bild wird gespiegelt, deshalb tauschen auch
+     * die Ränder links/rechts, und die Position wird so verschoben, dass das Huhn an seinem Platz bleibt.
+     * @param {boolean} right - true: schaut nach rechts, false: schaut nach links
+     */
+    faceRight(right) {
+        if (this.otherDirection == right) return;
+        let { left, right: rightEdge } = this.offset;
+        this.positionX += left - rightEdge;
+        this.offset.left = rightEdge;
+        this.offset.right = left;
+        this.otherDirection = right;
     }
 
     /**
@@ -76,7 +167,7 @@ class Endboss extends MovableObjects {
     updateAnimation() {
         if (this.state == 'alert') {
             this.playOnce(this.alertImages, () => this.setState('walk'));
-        } else if (this.state == 'walk') {
+        } else if (this.state == 'walk' || this.state == 'return') {
             this.playAnimation(this.walkImages);
         } else {
             this.img = this.imageCache[this.walkImages[0]];   // idle: steht still
