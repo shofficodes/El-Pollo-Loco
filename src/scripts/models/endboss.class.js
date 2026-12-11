@@ -3,6 +3,7 @@ const ENDBOSS_FRAME_PADDING = 47;    // leerer Rand links im Frame (Platz für A
 const ENDBOSS_WALK_SPEED = 1.5;      // Pixel pro Frame (60 fps), Pepe läuft 5
 const ENDBOSS_RETURN_SPEED = 8;      // schneller als Pepe: er kann den Boss auf dem Rückweg nicht einholen
 const ENDBOSS_TERRITORY = 720 * 1.5; // Revier: 1,5 Canvasbreiten links vom Startpunkt
+const ENDBOSS_TERRITORY_BACK = 150;  // so weit darf er beim Ausweichen hinter seinen Startpunkt springen
 const ENDBOSS_ATTACK_RANGE = 120;    // ab diesem Abstand (Hitbox-Kante zu Hitbox-Kante) greift er an
 const ENDBOSS_CHARGE_SPEED = 6;      // Ansturm während der Angriffs-Frames 3-5
 const ENDBOSS_PECK_REACH = 45;       // der Kopf schnellt beim Hacken so weit über die Hitbox hinaus
@@ -12,6 +13,18 @@ const ENDBOSS_ATTACK_COOLDOWN = 1500; // Pause zwischen zwei Angriffen in ms
 const ENDBOSS_THROW_RANGE = 450;     // auf mittlere Distanz (zwischen Angriffs- und Wurfreichweite) wirft er Eier
 const ENDBOSS_THROW_COOLDOWN = 2500; // Pause zwischen zwei Würfen in ms
 const ENDBOSS_EGG_RELEASE_FRAME = 5; // in diesem Wurf-Frame verlässt das Ei den Schnabel
+const ENDBOSS_GROUND_Y = 200;        // positionY, wenn er auf dem Boden steht
+const ENDBOSS_JUMP_SPEED = 14;       // Absprunggeschwindigkeit nach oben (ca. 160 px Sprunghöhe, ca. 0,8 s in der Luft)
+const ENDBOSS_GRAVITY = 0.6;
+const ENDBOSS_JUMP_MIN_RANGE = 150;  // Mindestabstand für den Sprungangriff: er landet höchstens auf dem Character, nie dahinter, und man kann nicht unter ihm durchlaufen
+const ENDBOSS_JUMP_RANGE = 350;      // weiter weg springt er nicht
+const ENDBOSS_JUMP_MAX_SPEED_X = 9;  // schneller fliegt er nicht nach vorne, auch wenn der Character weiter weg steht
+const ENDBOSS_JUMP_DAMAGE = 30;      // Schaden, wenn er auf dem Character landet
+const ENDBOSS_JUMP_COOLDOWN = 4000;  // Pause zwischen zwei Sprungangriffen in ms
+const ENDBOSS_DODGE_DISTANCE = 150;  // so nah muss eine Chili sein, damit er ausweicht (aus nächster Nähe trifft sie trotzdem)
+const ENDBOSS_DODGE_CHANCE = 0.5;    // nicht jede Chili: sonst wäre er kaum zu treffen
+const ENDBOSS_DODGE_SPEED_X = 6;     // beim Ausweichen springt er nach hinten weg, damit die Chili samt Splash vor ihm landet
+const ENDBOSS_DODGE_COOLDOWN = 3000; // Pause nach einem Sprung, bevor er wieder ausweicht
 const ENDBOSS_CORPSE_TIME = 1000;    // so lange bleibt der letzte Tod-Frame liegen, dann kommt der Sieg
 const ENDBOSS_SIGHT_DISTANCE = 420;  // so nah muss der Character kommen, damit der Endboss ihn bemerkt (Abstand Character bis Schnabel)
 
@@ -95,6 +108,29 @@ class Endboss extends MovableObjects {
     lastThrowTime = 0;
     hasThrownEgg = false;
 
+    jumpCrouchImages = [                    // in die Knie gehen: Vorwarnung vor dem Sprungangriff
+        'assets/imgs/enemies/endboss/jump/1.png',
+        'assets/imgs/enemies/endboss/jump/2.png'
+    ];
+    dodgeCrouchImages = [                   // beim Ausweichen nur kurz, sonst ist die Chili schon da
+        'assets/imgs/enemies/endboss/jump/2.png'
+    ];
+    jumpAirImages = [                       // steigen, oben mit angezogenen Krallen, fallen
+        'assets/imgs/enemies/endboss/jump/3.png',
+        'assets/imgs/enemies/endboss/jump/4.png',
+        'assets/imgs/enemies/endboss/jump/5.png'
+    ];
+    jumpLandImages = [                      // Landung mit Staubwolke
+        'assets/imgs/enemies/endboss/jump/6.png',
+        'assets/imgs/enemies/endboss/jump/6.png'
+    ];
+    jumpPhase = 'crouch';                   // crouch | air | land
+    jumpType = 'attack';                    // attack (auf den Character) | dodge (nach hinten weg)
+    jumpSpeedX = 0;                         // positiv = nach vorne, negativ = nach hinten
+    jumpTargetX = 0;                        // Mitte des Characters beim Absprung: weiter fliegt der Angriff nicht
+    lastJumpTime = 0;
+    checkedChilis = [];                     // für jede Chili wird nur einmal gewürfelt, ob er ausweicht
+
     constructor(x) {
         super().loadImage(this.walkImages[0]);
         this.positionX = x - ENDBOSS_FRAME_PADDING;
@@ -105,6 +141,10 @@ class Endboss extends MovableObjects {
         this.loadImages(this.deadImages);
         this.loadImages(this.attackImages);
         this.loadImages(this.throwImages);
+        this.loadImages(this.jumpCrouchImages);
+        this.loadImages(this.dodgeCrouchImages);
+        this.loadImages(this.jumpAirImages);
+        this.loadImages(this.jumpLandImages);
         this.animate();
     }
 
@@ -117,6 +157,9 @@ class Endboss extends MovableObjects {
      * Entscheidet, was der Endboss als Nächstes tut.
      */
     updateBehavior() {
+        if (this.state != 'jump' && this.positionY < ENDBOSS_GROUND_Y) {
+            this.fall();   // z. B. im Sprung getroffen: fällt während Hurt/Tod zu Boden
+        }
         if (this.state == 'idle' && this.seesCharacter()) {
             this.setState('alert');
         } else if (this.state == 'walk') {
@@ -127,6 +170,132 @@ class Endboss extends MovableObjects {
             this.updateAttack();
         } else if (this.state == 'throw') {
             this.updateThrow();
+        } else if (this.state == 'jump') {
+            this.updateJump();
+        }
+    }
+
+    /**
+     * Prüft, ob der Character auf mittlerer Distanz ist und die Abklingzeit des Sprungangriffs vorbei ist.
+     * @returns {boolean} true, wenn der Endboss auf den Character springen soll
+     */
+    canJumpAttack() {
+        let isCooledDown = new Date().getTime() - this.lastJumpTime > ENDBOSS_JUMP_COOLDOWN;
+        let gap = this.getGapToCharacter();
+        return isCooledDown && !this.world.character.isDead() && gap >= ENDBOSS_JUMP_MIN_RANGE && gap < ENDBOSS_JUMP_RANGE;
+    }
+
+    /**
+     * Weicht einer fliegenden Chili mit einem Sprung nach hinten aus (nicht immer, mit Abklingzeit).
+     * @returns {boolean} true, wenn der Endboss ausweichen soll
+     */
+    canDodge() {
+        let isCooledDown = new Date().getTime() - this.lastJumpTime > ENDBOSS_DODGE_COOLDOWN;
+        let chili = this.world.thrownObjects.find(c => this.isChiliIncoming(c) && !this.checkedChilis.includes(c));
+        if (!chili || !isCooledDown) return false;
+        this.checkedChilis.push(chili);
+        return Math.random() < ENDBOSS_DODGE_CHANCE;
+    }
+
+    /**
+     * @param {ThrowableObject} chili - eine geworfene Chili
+     * @returns {boolean} true, wenn sie fliegt, auf den Endboss zukommt und nah genug ist
+     */
+    isChiliIncoming(chili) {
+        let chiliX = chili.positionX + chili.width / 2;
+        let distance = this.getCenterX(this) - chiliX;
+        let isMovingTowards = chili.otherDirection ? distance < 0 : distance > 0;
+        let gap = Math.abs(distance) - (this.width - this.offset.left - this.offset.right) / 2;
+        return chili.isFlying && isMovingTowards && gap < ENDBOSS_DODGE_DISTANCE;
+    }
+
+    /**
+     * @param {string} type - 'attack' (auf den Character) oder 'dodge' (nach hinten weg)
+     */
+    startJump(type) {
+        this.jumpType = type;
+        this.jumpPhase = 'crouch';
+        this.setState('jump');
+    }
+
+    // nach dem In-die-Knie-Gehen: abspringen, beim Angriff gezielt auf die Stelle, an der der Character gerade steht
+    launch() {
+        this.jumpPhase = 'air';
+        this.speedY = ENDBOSS_JUMP_SPEED;
+        this.jumpSpeedX = -ENDBOSS_DODGE_SPEED_X;
+        this.jumpTargetX = this.getCenterX(this.world.character);
+        this.lastJumpTime = new Date().getTime();
+    }
+
+    /**
+     * Lenkt den Sprungangriff in jedem Frame: Er landet mit der Vorderkante auf der Stelle, an der der Character
+     * beim Absprung stand. Läuft der Character auf ihn zu (unter ihm durch), korrigiert er nach hinten.
+     * Weglaufen funktioniert also, Unterlaufen nicht.
+     * @returns {number} Pixel pro Frame, positiv = nach vorne
+     */
+    getJumpSpeedX() {
+        let direction = this.otherDirection ? 1 : -1;
+        let characterX = this.getCenterX(this.world.character);
+        let targetX = direction * characterX < direction * this.jumpTargetX ? characterX : this.jumpTargetX;
+        let frontX = this.otherDirection ? this.positionX + this.width - this.offset.right : this.getBodyLeft();
+        let speedX = direction * (targetX - frontX) / this.getFramesUntilLanding();
+        return Math.max(-ENDBOSS_JUMP_MAX_SPEED_X, Math.min(speedX, ENDBOSS_JUMP_MAX_SPEED_X));
+    }
+
+    /**
+     * @returns {number} Frames bis zur Landung (aus Höhe, Geschwindigkeit und Schwerkraft)
+     */
+    getFramesUntilLanding() {
+        let height = ENDBOSS_GROUND_Y - this.positionY;
+        return Math.max(1, (this.speedY + Math.sqrt(this.speedY ** 2 + 2 * ENDBOSS_GRAVITY * height)) / ENDBOSS_GRAVITY);
+    }
+
+    // Flug: steigt, fällt und fliegt dabei nach vorne (Angriff) oder nach hinten (Ausweichen); beim Aufkommen beginnt die Landung
+    updateJump() {
+        if (this.jumpPhase != 'air') return;
+        if (this.jumpType == 'attack') this.jumpSpeedX = this.getJumpSpeedX();
+        this.positionX += this.otherDirection ? this.jumpSpeedX : -this.jumpSpeedX;
+        this.stayInTerritory();
+        if (this.fall()) {
+            this.land();
+        }
+    }
+
+    // Landung nach einem Angriff: steht der Character am Boden unter ihm, wird er zerquetscht (springt er rechtzeitig, passiert nichts)
+    land() {
+        this.jumpPhase = 'land';
+        this.onceFrame = 0;
+        let character = this.world.character;
+        if (this.jumpType == 'attack' && !character.isAboveGround() && character.isColliding(this)) {
+            this.world.hurtCharacter(ENDBOSS_JUMP_DAMAGE);
+        }
+    }
+
+    /**
+     * Schwerkraft für den Endboss (er steht höher als die anderen Objekte, deshalb eigene Bodenhöhe).
+     * @returns {boolean} true, wenn er in diesem Frame auf dem Boden aufkommt
+     */
+    fall() {
+        this.positionY -= this.speedY;
+        this.speedY -= ENDBOSS_GRAVITY;
+        if (this.positionY < ENDBOSS_GROUND_Y) return false;
+        this.positionY = ENDBOSS_GROUND_Y;
+        this.speedY = 0;
+        return true;
+    }
+
+    /**
+     * Wählt das Sprungbild passend zur Phase und zur Flugrichtung (steigen, oben, fallen).
+     */
+    playJumpAnimation() {
+        if (this.jumpPhase == 'crouch') {
+            let crouchImages = this.jumpType == 'attack' ? this.jumpCrouchImages : this.dodgeCrouchImages;
+            this.playOnce(crouchImages, () => this.launch());
+        } else if (this.jumpPhase == 'land') {
+            this.playOnce(this.jumpLandImages, () => this.setState('walk'));
+        } else {
+            let index = this.speedY > 4 ? 0 : this.speedY < -4 ? 2 : 1;
+            this.img = this.imageCache[this.jumpAirImages[index]];
         }
     }
 
@@ -221,6 +390,7 @@ class Endboss extends MovableObjects {
     // nicht aus dem Revier laufen
     stayInTerritory() {
         this.positionX += Math.max(0, this.getTerritoryLeft() - this.getBodyLeft());
+        this.positionX -= Math.max(0, this.getBodyLeft() - (this.homeX + ENDBOSS_TERRITORY_BACK));
     }
 
     /**
@@ -234,8 +404,20 @@ class Endboss extends MovableObjects {
         }
         let distance = this.getCenterX(this.world.character) - this.getCenterX(this);
         this.faceRight(distance > 0);
+        if (this.getGapToCharacter() < 0) {
+            this.backOff(distance);
+            return;
+        }
+        if (this.canDodge()) {
+            this.startJump('dodge');
+            return;
+        }
         if (this.canAttack()) {
             this.startAttack();
+            return;
+        }
+        if (this.canJumpAttack()) {
+            this.startJump('attack');
             return;
         }
         if (this.canThrow()) {
@@ -245,6 +427,16 @@ class Endboss extends MovableObjects {
         if (this.getGapToCharacter() < ENDBOSS_STOP_GAP) return;
         this.speed = ENDBOSS_WALK_SPEED;
         distance > 0 ? this.moveRight() : this.moveLeft();
+        this.stayInTerritory();
+    }
+
+    /**
+     * Steht er im Character (z. B. nach einem Sprungangriff), weicht er schnell zurück, damit kein Dauerschaden entsteht.
+     * @param {number} distance - Abstand der Mittelpunkte, positiv = Character steht rechts
+     */
+    backOff(distance) {
+        this.speed = ENDBOSS_CHARGE_SPEED;
+        distance > 0 ? this.moveLeft() : this.moveRight();
         this.stayInTerritory();
     }
 
@@ -279,9 +471,15 @@ class Endboss extends MovableObjects {
         return this.homeX - ENDBOSS_TERRITORY;
     }
 
-    // auf dem Rückweg, während der Hurt-Animation und im Tod verletzt er nicht und kann nicht getroffen werden
-    isHarmless() {
+    // auf dem Rückweg, während der Hurt-Animation und im Tod kann er nicht getroffen werden
+    isInvulnerable() {
         return this.state == 'return' || this.state == 'hurt' || this.state == 'dead';
+    }
+
+    // dann verletzt er auch nicht; in der Luft zählt nur die Landung, nicht die Berührung
+    isHarmless() {
+        let isInAir = this.state == 'jump' && this.jumpPhase == 'air';
+        return this.isInvulnerable() || isInAir;
     }
 
     /**
@@ -290,7 +488,7 @@ class Endboss extends MovableObjects {
      * @param {number} damage - abgezogene Lebenspunkte
      */
     hit(damage) {
-        if (this.isHarmless()) return;
+        if (this.isInvulnerable()) return;
         if (this.hp - damage <= 0) {
             this.setState('dead');
             return;
@@ -352,6 +550,8 @@ class Endboss extends MovableObjects {
             this.playOnce(this.attackImages, () => this.finishAttack());
         } else if (this.state == 'throw') {
             this.playOnce(this.throwImages, () => this.finishThrow());
+        } else if (this.state == 'jump') {
+            this.playJumpAnimation();
         } else if (this.state == 'hurt') {
             this.playOnce(this.hurtImages, () => this.setState('walk'));
         } else if (this.state == 'walk' || this.state == 'return') {
