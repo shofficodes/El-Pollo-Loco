@@ -6,6 +6,7 @@ const BACKGROUND_WIDTH = 719;                                   // Breite eines 
 const LEVEL_SEGMENTS = 6;                                       // Levellänge in Hintergrund-Abschnitten
 const LEVEL_END_X = BACKGROUND_WIDTH * LEVEL_SEGMENTS;          // so weit kann der Character laufen
 const LEVEL_CHICKENS = 3 * LEVEL_SEGMENTS;                      // 3 Chickens pro Abschnitt
+const LEVEL_CHICKS = Math.round(LEVEL_SEGMENTS * 1.2);          // ca. 1,2 Küken pro Abschnitt (schnell, durch Draufspringen oder Chili besiegbar)
 const LEVEL_CHILIS = Math.ceil(LEVEL_CHICKENS * 4 / 3);         // Boden-Chilis: 4 Munition pro 3 Chickens
 const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
 const LEVEL_COINS = 10;                                         // Coins im ganzen Level
@@ -47,6 +48,7 @@ function createLevel(config) {
     return new Level(
         [
             ...Chicken.spawnRandom(LEVEL_CHICKENS, 200, LEVEL_END_X - 19),
+            ...Chick.spawnRandom(LEVEL_CHICKS, 600, LEVEL_END_X - 19),
             new Endboss(LEVEL_END_X + 1)
         ],
         Clouds.spawnRandom(clouds, 0, LEVEL_END_X - 19, LEVEL_CLOUDS_PER_SCREEN),

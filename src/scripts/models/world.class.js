@@ -49,6 +49,7 @@ class World {
             this.checkMasterCoinTrigger();
             this.checkCollectMasterCoin();
             this.checkChiliHits();
+            this.checkStomps();
             this.removeInactiveEnemies();
             this.checkChiliRefill();
             this.checkWin();
@@ -180,10 +181,25 @@ class World {
         this.thrownObjects.push(chili);
     }
 
+    // Küken werden besiegt, wenn der Character von oben auf sie fällt
+    checkStomps() {
+        this.level.enemies.forEach((enemy) => {
+            if (enemy instanceof Chick && !this.character.isDead() && enemy.canBeStompedBy(this.character)) {
+                enemy.stomp();
+                this.character.speedY = CHICK_STOMP_BOUNCE;
+            }
+        });
+    }
+
+    // zerdrückte Küken und Küken, auf die der Character gerade fällt, verletzen nicht
+    isHarmless(enemy) {
+        return enemy instanceof Chick && (enemy.isSquashed || enemy.canBeStompedBy(this.character));
+    }
+
     checkCollisions() {
         setStoppableInterval(() => {
             this.level.enemies.forEach((enemy) => {
-                if (!this.isWon && this.character.isColliding(enemy)) {
+                if (!this.isWon && !this.isHarmless(enemy) && this.character.isColliding(enemy)) {
                     this.character.hit();
                     this.statusBar.setPercentage(this.character.hp);
                 }
