@@ -14,6 +14,7 @@ class World {
     chiliBar = new ChiliStatusBar();
     coinCounter = new CoinCounter(this.level.coinsTotal);
     thrownObjects = [];
+    eggs = [];             // vom Endboss geworfene Eier
     throwKeyWasPressed = false;
     isWon = false;
     masterCoin = null;
@@ -51,6 +52,7 @@ class World {
             this.checkMasterCoinTrigger();
             this.checkCollectMasterCoin();
             this.checkChiliHits();
+            this.checkEggHits();
             this.checkStomps();
             this.removeInactiveEnemies();
             this.checkChiliRefill();
@@ -119,6 +121,19 @@ class World {
             }
             youWin(isFirstWin);
         }
+    }
+
+    /**
+     * Fliegende Eier, die den Character treffen, zerplatzen und machen Schaden. Fertige Eier werden entfernt.
+     */
+    checkEggHits() {
+        this.eggs.forEach((egg) => {
+            if (egg.hits(this.character)) {
+                egg.splash();
+                this.hurtCharacter(EGG_DAMAGE);
+            }
+        });
+        this.eggs = this.eggs.filter(egg => !egg.isFinished);
     }
 
     checkChiliHits() {
@@ -238,6 +253,7 @@ class World {
         this.addToMap(this.character);
         this.addObjectsToMap(this.level.enemies);
         this.addObjectsToMap(this.thrownObjects);
+        this.addObjectsToMap(this.eggs);
         this.addObjectsToMap(this.level.clouds);
 
         this.ctx.translate(-this.camera_x, 0);

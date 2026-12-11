@@ -9,6 +9,9 @@ const ENDBOSS_PECK_REACH = 45;       // der Kopf schnellt beim Hacken so weit ü
 const ENDBOSS_STOP_GAP = 20;         // so dicht läuft er an den Character heran und wartet dann auf den nächsten Angriff
 const ENDBOSS_PECK_DAMAGE = 25;      // Schaden eines Hackers (Gegnerkontakt: 10)
 const ENDBOSS_ATTACK_COOLDOWN = 1500; // Pause zwischen zwei Angriffen in ms
+const ENDBOSS_THROW_RANGE = 450;     // auf mittlere Distanz (zwischen Angriffs- und Wurfreichweite) wirft er Eier
+const ENDBOSS_THROW_COOLDOWN = 2500; // Pause zwischen zwei Würfen in ms
+const ENDBOSS_EGG_RELEASE_FRAME = 5; // in diesem Wurf-Frame verlässt das Ei den Schnabel
 const ENDBOSS_CORPSE_TIME = 1000;    // so lange bleibt der letzte Tod-Frame liegen, dann kommt der Sieg
 const ENDBOSS_SIGHT_DISTANCE = 420;  // so nah muss der Character kommen, damit der Endboss ihn bemerkt (Abstand Character bis Schnabel)
 
@@ -80,6 +83,18 @@ class Endboss extends MovableObjects {
     lastAttackTime = 0;
     hasPecked = false;    // pro Angriff trifft der Hacker höchstens einmal
 
+    // aufplustern (1), zurücklehnen (2-3), Ei rausschleudern (4-5), aufrichten (6)
+    throwImages = [
+        'assets/imgs/enemies/endboss/throw/1.png',
+        'assets/imgs/enemies/endboss/throw/2.png',
+        'assets/imgs/enemies/endboss/throw/3.png',
+        'assets/imgs/enemies/endboss/throw/4.png',
+        'assets/imgs/enemies/endboss/throw/5.png',
+        'assets/imgs/enemies/endboss/throw/6.png'
+    ];
+    lastThrowTime = 0;
+    hasThrownEgg = false;
+
     constructor(x) {
         super().loadImage(this.walkImages[0]);
         this.positionX = x - ENDBOSS_FRAME_PADDING;
@@ -89,6 +104,7 @@ class Endboss extends MovableObjects {
         this.loadImages(this.hurtImages);
         this.loadImages(this.deadImages);
         this.loadImages(this.attackImages);
+        this.loadImages(this.throwImages);
         this.animate();
     }
 
@@ -109,7 +125,50 @@ class Endboss extends MovableObjects {
             this.returnHome();
         } else if (this.state == 'attack') {
             this.updateAttack();
+        } else if (this.state == 'throw') {
+            this.updateThrow();
         }
+    }
+
+    /**
+     * Prüft, ob der Character auf Wurfdistanz ist (zu weit für einen Angriff) und die Abklingzeit vorbei ist.
+     * @returns {boolean} true, wenn der Endboss ein Ei werfen soll
+     */
+    canThrow() {
+        let isCooledDown = new Date().getTime() - this.lastThrowTime > ENDBOSS_THROW_COOLDOWN;
+        let gap = this.getGapToCharacter();
+        return isCooledDown && !this.world.character.isDead() && gap >= ENDBOSS_ATTACK_RANGE && gap < ENDBOSS_THROW_RANGE;
+    }
+
+    startThrow() {
+        this.hasThrownEgg = false;
+        this.setState('throw');
+    }
+
+    // im Release-Frame fliegt das Ei los, gezielt auf die Stelle, an der der Character gerade steht
+    updateThrow() {
+        if (this.onceFrame >= ENDBOSS_EGG_RELEASE_FRAME && !this.hasThrownEgg) {
+            this.hasThrownEgg = true;
+            this.world.eggs.push(this.createEgg());
+        }
+    }
+
+    /**
+     * Erzeugt ein Ei vor dem Schnabel.
+     * @returns {Egg} das geworfene Ei
+     */
+    createEgg() {
+        let eggWidth = 56;
+        let headForward = 40;                    // im Release-Frame ragt der Kopf so weit über die Hitbox hinaus
+        let beakY = this.positionY + 85;
+        let bodyRight = this.positionX + this.width - this.offset.right;
+        let x = this.otherDirection ? bodyRight + headForward - eggWidth / 2 : this.getBodyLeft() - headForward - eggWidth / 2;
+        return new Egg(x, beakY, this.getCenterX(this.world.character));
+    }
+
+    finishThrow() {
+        this.lastThrowTime = new Date().getTime();
+        this.setState('walk');
     }
 
     /**
@@ -177,6 +236,10 @@ class Endboss extends MovableObjects {
         this.faceRight(distance > 0);
         if (this.canAttack()) {
             this.startAttack();
+            return;
+        }
+        if (this.canThrow()) {
+            this.startThrow();
             return;
         }
         if (this.getGapToCharacter() < ENDBOSS_STOP_GAP) return;
@@ -287,6 +350,8 @@ class Endboss extends MovableObjects {
             this.playOnce(this.alertImages, () => this.setState('walk'));
         } else if (this.state == 'attack') {
             this.playOnce(this.attackImages, () => this.finishAttack());
+        } else if (this.state == 'throw') {
+            this.playOnce(this.throwImages, () => this.finishThrow());
         } else if (this.state == 'hurt') {
             this.playOnce(this.hurtImages, () => this.setState('walk'));
         } else if (this.state == 'walk' || this.state == 'return') {
