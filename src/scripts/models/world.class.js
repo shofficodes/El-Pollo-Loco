@@ -262,6 +262,7 @@ class World {
         this.ctx.translate(this.camera_x, 0);
 
         this.addObjectsToMap(this.level.backgroundObjects);
+        this.level.platforms.forEach(platform => platform.draw(this.ctx));   // eigenes Zeichnen: aus Kacheln zusammengesetzt
         this.addObjectsToMap(this.level.throwableObjects);
         this.addObjectsToMap(this.level.coins);
         if (this.masterCoin) {

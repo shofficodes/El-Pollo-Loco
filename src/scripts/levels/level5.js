@@ -1,5 +1,5 @@
 // Kapitel 2, Level 5: Die Hügel, sonniger Morgen
-// Standardregeln stehen in levelFactory.js; hier optional überschreibbar: segments, chickens, chicks, chilis, speed
+// Standardregeln stehen in levelFactory.js; hier optional überschreibbar: segments, chickens, chicks, chilis, speed, platforms
 const LEVEL5_CONFIG = {
     id: 'level5',                                              // Schlüssel für gespeicherte Coins und Fortschritt
     backgroundFolder: 'assets/imgs/backgrounds/level5',
