@@ -13,12 +13,22 @@ body{
     overflow: hidden;
 
     gap: clamp(8px, 4vh, 40px);
+
+    background: #2e3354 url('assets/imgs/ui/page_bg_canyon.png') center / cover no-repeat fixed;
+    image-rendering: pixelated;
 }
 
 h1 {
     margin: clamp(8px, 3vh, 32px) 0 0;
     font-size: clamp(20px, 4vw, 32px);
     text-align: center;
+    color: #ffd23f;
+    text-shadow:
+        -2px -2px 0 #3b1f0e,
+        2px -2px 0 #3b1f0e,
+        -2px 2px 0 #3b1f0e,
+        2px 2px 0 #3b1f0e,
+        4px 4px 0 #8b3a1a;
 }
 
 /* niedrige Bildschirme (z. B. Handy quer): Überschrift ausblenden, damit das Spiel möglichst groß ist */
@@ -44,6 +54,9 @@ canvas{
 .game-frame {
     position: relative;
     flex-shrink: 0;
+    box-shadow:
+        0 0 0 4px #3b1f0e,
+        8px 8px 0 4px rgba(59, 31, 14, 0.5);
 }
 
 .game-container {
