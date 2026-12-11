@@ -1,13 +1,13 @@
 class Endboss extends MovableObjects {
     height = 250;
-    width = 250;
+    width = 312;          // Frames sind 320x256 px (links 48 px Platz für Ausfallschritte), gleiches Seitenverhältnis
 
     positionY = 200;
     hp = 3;
 
     offset = {
         top: 0,
-        left: 8,
+        left: 55,         // 8 + 47 px leerer Rand links im Frame
         right: 0,
         bottom: 0
     };
