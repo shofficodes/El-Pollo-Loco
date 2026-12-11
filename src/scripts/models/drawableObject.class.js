@@ -23,7 +23,7 @@ class DrawableObject {
 
     drawFrame(ctx) {
         if (!DEBUG_HITBOXES) return;
-        if (this instanceof Character || this instanceof Chicken || this instanceof Endboss) {
+        if (this instanceof Character || this instanceof Chicken || this instanceof Chick || this instanceof Endboss) {
             ctx.beginPath();
             ctx.lineWidth = '2';
             ctx.strokeStyle = 'blue';

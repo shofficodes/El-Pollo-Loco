@@ -6,7 +6,8 @@
 //   unlockedItems:   ["rosa", "jalapeno"],
 //   equippedItems:   { character: "rosa", weapon: "chili" },
 //   chapterBonuses:  { "chapter1": 50 },
-//   language:        "en"
+//   language:        "en",
+//   settings:        { difficulty: "normal", screenShake: true, showFps: false, showHitboxes: false }
 // }
 const STORAGE_KEY = 'pepe-and-the-chicken-chaos';
 
@@ -121,9 +122,24 @@ function saveLanguage(language) {
     writeSaveData(saveData);
 }
 
-// löscht den gesamten Spielstand, die gewählte Sprache bleibt erhalten
+// Einstellungen aus dem Optionsmenü
+const DEFAULT_SETTINGS = { difficulty: 'normal', screenShake: true, showFps: false, showHitboxes: false };
+
+// fehlende Einstellungen (z. B. nach einem Update) bekommen ihren Standardwert
+function loadSettings() {
+    return Object.assign({}, DEFAULT_SETTINGS, loadSaveData().settings);
+}
+
+function saveSetting(name, value) {
+    let saveData = loadSaveData();
+    saveData.settings = Object.assign({}, saveData.settings, { [name]: value });
+    writeSaveData(saveData);
+}
+
+// löscht den gesamten Spielstand, Sprache und Einstellungen bleiben erhalten
 function resetSaveData() {
-    let language = loadLanguage();
+    let saveData = loadSaveData();
     localStorage.removeItem(STORAGE_KEY);
-    if (language) saveLanguage(language);
+    if (saveData.language) saveLanguage(saveData.language);
+    if (saveData.settings) writeSaveData(Object.assign(loadSaveData(), { settings: saveData.settings }));
 }

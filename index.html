@@ -118,10 +118,10 @@
                     </label>
                     <label class="option-row">
                         <span data-i18n="difficulty">Schwierigkeit</span>
-                        <select class="option-select">
-                            <option data-i18n="easy">Leicht</option>
-                            <option data-i18n="normal" selected>Normal</option>
-                            <option data-i18n="hard">Schwer</option>
+                        <select class="option-select" data-setting="difficulty" onchange="changeSetting(this)">
+                            <option value="easy" data-i18n="easy">Leicht</option>
+                            <option value="normal" data-i18n="normal">Normal</option>
+                            <option value="hard" data-i18n="hard">Schwer</option>
                         </select>
                     </label>
                     <label class="option-row">
@@ -130,15 +130,15 @@
                     </label>
                     <label class="option-row">
                         <span data-i18n="screenShake">Bildschirmwackeln</span>
-                        <input type="checkbox" class="toggle" checked>
+                        <input type="checkbox" class="toggle" data-setting="screenShake" onchange="changeSetting(this)">
                     </label>
                     <label class="option-row">
                         <span data-i18n="showFps">FPS anzeigen</span>
-                        <input type="checkbox" class="toggle">
+                        <input type="checkbox" class="toggle" data-setting="showFps" onchange="changeSetting(this)">
                     </label>
                     <label class="option-row">
                         <span data-i18n="showHitboxes">Hitboxen anzeigen</span>
-                        <input type="checkbox" class="toggle">
+                        <input type="checkbox" class="toggle" data-setting="showHitboxes" onchange="changeSetting(this)">
                     </label>
                     <div class="option-row">
                         <span data-i18n="controls">Steuerung</span>

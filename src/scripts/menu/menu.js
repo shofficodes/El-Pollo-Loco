@@ -5,6 +5,7 @@ const UNLOCKED_MESSAGE_DURATION = 3000;
 
 function initMenu() {
     setLanguage(currentLanguage);
+    initOptions();
     showMenuScreen('mainMenu');
     document.getElementById('quitBtn').classList.toggle('d-none', !isStartedFromArcade());
 }
@@ -193,6 +194,34 @@ function renderShop() {
 
 // --- Spielstand zurücksetzen (zwei Schritte: Hinweis, dann endgültige Nachfrage) ---
 let resetStep = 1;
+
+// setzt die Schalter im Optionsmenü auf die gespeicherten Einstellungen
+function initOptions() {
+    let settings = loadSettings();
+    document.querySelectorAll('[data-setting]').forEach(input => {
+        let value = settings[input.dataset.setting];
+        if (input.type == 'checkbox') {
+            input.checked = value;
+        } else {
+            input.value = value;
+        }
+    });
+    applySettings(settings);
+}
+
+/**
+ * Speichert eine geänderte Einstellung und wendet sie sofort an.
+ * @param {HTMLInputElement|HTMLSelectElement} input - Schalter mit data-setting="name"
+ */
+function changeSetting(input) {
+    let value = input.type == 'checkbox' ? input.checked : input.value;
+    saveSetting(input.dataset.setting, value);
+    applySettings(loadSettings());
+}
+
+function applySettings(settings) {
+    DEBUG_HITBOXES = settings.showHitboxes;
+}
 
 function openGuideDialog() {
     document.getElementById('guideDialog').classList.remove('d-none');
