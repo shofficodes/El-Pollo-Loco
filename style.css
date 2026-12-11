@@ -170,7 +170,8 @@ canvas{
         url('assets/imgs/backgrounds/level1/layers/3_mesas_mid.png'),
         url('assets/imgs/backgrounds/level1/layers/2_mountains_far.png'),
         url('assets/imgs/backgrounds/level1/layers/1_sky.png');
-    background-size: cover;
+    background-size: auto 100%;   /* Abschnitte nebeneinander, falls das Spiel auf Touch-Geräten breiter ist */
+    background-repeat: repeat-x;
     image-rendering: pixelated;
 }
 
@@ -878,4 +879,66 @@ canvas{
 
 .custom-select-list li.selected::before {
     content: '\25B8  ';
+}
+
+/* ---------- Touch-Steuerung ---------- */
+
+/* Leiste direkt unter dem Canvas (top: 480px), damit kein Button über dem Spielgeschehen liegt.
+   Standardmäßig aus, nur auf Touch-Geräten (kein Hover, grober Zeiger) und nur bei geschlossenem Menü sichtbar.
+   responsive.js rechnet die Höhe der Leiste (TOUCH_BAR_HEIGHT) beim Skalieren mit ein. */
+.touch-controls {
+    display: none;
+    position: absolute;
+    top: 480px;
+    left: 0;
+    width: 100%;
+    height: 88px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #2a160a;
+    border-top: 4px solid #3b1f0e;
+}
+
+.touch-group {
+    display: flex;
+    gap: 16px;
+}
+
+/* nur im laufenden Spiel: im Menü wird per Touch direkt getippt, da braucht es keine Leiste */
+@media (hover: none) and (pointer: coarse) {
+    /* das Spiel füllt auf Touch-Geräten den Bildschirm, ein Rahmen würde abgeschnitten */
+    .game-frame {
+        box-shadow: none;
+    }
+
+    #menu.d-none ~ .touch-controls {
+        display: flex;
+    }
+}
+
+.touch-btn {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Jersey 10', sans-serif;
+    font-size: 36px;
+    color: #fff4d6;
+    background-color: #8a4b24;
+    border: 4px solid #3b1f0e;
+    box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.touch-btn img {
+    width: 48px;
+    image-rendering: pixelated;
+}
+
+.touch-pause {
+    width: 56px;
+    height: 48px;
+    font-size: 28px;
 }

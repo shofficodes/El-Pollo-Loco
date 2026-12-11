@@ -293,6 +293,7 @@ class World {
         let endboss = this.level.enemies.find(enemy => enemy instanceof Endboss);
         if (!endboss || !endboss.isFighting()) return;
         this.endbossBar.setPercentage(endboss.getHealthPercentage());
+        this.endbossBar.alignRight(this.canvas.width);
         this.addToMap(this.endbossBar);
     }
 

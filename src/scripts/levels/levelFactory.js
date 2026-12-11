@@ -69,8 +69,8 @@ function createLevel(config, chapterIndex) {
             ...Chick.spawnRandom(LEVEL_CHICKS, ENEMY_SPAWN_MIN_X, LEVEL_END_X - 19),
             new Endboss(LEVEL_END_X + 1, chapterIndex)
         ],
-        Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, LEVEL_END_X - 19, LEVEL_CLOUDS_PER_SCREEN),
-        createBackgroundObjects(layers, -1, LEVEL_SEGMENTS),
+        Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, LEVEL_END_X + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),
+        createBackgroundObjects(layers, -1, LEVEL_SEGMENTS + 1),   // +1 Abschnitt, damit breite Touch-Bildschirme am Levelende keine Lücke zeigen
         ThrowableObject.spawnRandom(LEVEL_CHILIS, 200, LEVEL_END_X - 19),
         LEVEL_END_X,
         Coin.spawnRandom(missingCoins, 200, LEVEL_END_X - 19),
