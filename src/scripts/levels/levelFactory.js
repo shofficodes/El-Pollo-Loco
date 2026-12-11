@@ -45,7 +45,20 @@ function hasLevel(levelNumber) {
 }
 
 function initLevel(levelNumber) {
-    currentLevel = createLevel(LEVEL_CONFIGS[levelNumber - 1], getChapterIndex(levelNumber));
+    currentLevel = createLevel(LEVEL_CONFIGS[levelNumber - 1], getChapterIndex(levelNumber), isChapterFinale(levelNumber));
+}
+
+/**
+ * @param {number} levelNumber - Levelnummer ab 1
+ * @returns {boolean} true, wenn es das letzte Level seines Kapitels ist (dort wartet ein härterer Boss)
+ */
+function isChapterFinale(levelNumber) {
+    let lastLevelOfChapter = 0;
+    for (let i = 0; i < CHAPTERS.length; i++) {
+        lastLevelOfChapter += CHAPTERS[i].levels;
+        if (levelNumber == lastLevelOfChapter) return true;
+    }
+    return false;
 }
 
 /**
@@ -80,7 +93,7 @@ function resolveLevelRules(config) {
     };
 }
 
-function createLevel(config, chapterIndex) {
+function createLevel(config, chapterIndex, isFinale = false) {
     let rules = resolveLevelRules(config);
     let spawnMaxX = rules.endX - 19;
     let layers = BACKGROUND_LAYER_FILES.map(file => `${config.backgroundFolder}/${file}`);
@@ -90,7 +103,7 @@ function createLevel(config, chapterIndex) {
         [
             ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
             ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
-            new Endboss(rules.endX + 1, chapterIndex)
+            new Endboss(rules.endX + 1, chapterIndex, isFinale)
         ],
         Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, rules.endX + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),
         createBackgroundObjects(layers, -1, rules.segments + 1),   // +1 Abschnitt, damit breite Touch-Bildschirme am Levelende keine Lücke zeigen

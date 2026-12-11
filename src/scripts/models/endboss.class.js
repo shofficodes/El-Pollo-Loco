@@ -6,6 +6,10 @@ const ENDBOSS_CHAPTER_SETTINGS = [
     { walkSpeed: 2,   attackCooldown: 1250, throwCooldown: 2000, jumpCooldown: 3200, dodgeChance: 0.6, peckDamage: 30, eggDamage: 20, jumpDamage: 35 },   // Die Hügel
     { walkSpeed: 2.5, attackCooldown: 1000, throwCooldown: 1600, jumpCooldown: 2600, dodgeChance: 0.7, peckDamage: 35, eggDamage: 25, jumpDamage: 40 }    // Der Mond
 ];
+// Finale: im letzten Level eines Kapitels ist der Boss spürbar härter (HP bleiben 5, passend zur Statusbar)
+const ENDBOSS_FINALE_BOOST = 1.3;          // schneller, mehr Schaden, kürzere Pausen
+const ENDBOSS_FINALE_DODGE_BONUS = 0.15;   // weicht öfter aus
+const ENDBOSS_MAX_DODGE_CHANCE = 0.9;      // nie unbesiegbar
 const ENDBOSS_FRAME_PADDING = 47;    // leerer Rand links im Frame (Platz für Ausfallschritte), wird beim Platzieren ausgeglichen
 const ENDBOSS_RETURN_SPEED = 8;      // schneller als Pepe: er kann den Boss auf dem Rückweg nicht einholen
 const ENDBOSS_TERRITORY = 720 * 1.5; // Revier: 1,5 Canvasbreiten links vom Startpunkt
@@ -131,15 +135,36 @@ class Endboss extends MovableObjects {
     lastJumpTime = 0;
     checkedChilis = [];                     // für jede Chili wird nur einmal gewürfelt, ob er ausweicht
 
-    settings;               // Werte des aktuellen Kapitels (ENDBOSS_CHAPTER_SETTINGS)
+    settings;               // Werte des aktuellen Kapitels (ENDBOSS_CHAPTER_SETTINGS), im Finale verstärkt
+
+    /**
+     * Verstärkt die Kapitelwerte für den Boss im letzten Level des Kapitels.
+     * @param {Object} settings - Werte aus ENDBOSS_CHAPTER_SETTINGS
+     * @returns {Object} neue, verstärkte Werte (das Original bleibt unverändert)
+     */
+    static boostForFinale(settings) {
+        let boost = ENDBOSS_FINALE_BOOST;
+        return {
+            walkSpeed: settings.walkSpeed * boost,
+            attackCooldown: Math.round(settings.attackCooldown / boost),
+            throwCooldown: Math.round(settings.throwCooldown / boost),
+            jumpCooldown: Math.round(settings.jumpCooldown / boost),
+            dodgeChance: Math.min(settings.dodgeChance + ENDBOSS_FINALE_DODGE_BONUS, ENDBOSS_MAX_DODGE_CHANCE),
+            peckDamage: Math.round(settings.peckDamage * boost),
+            eggDamage: Math.round(settings.eggDamage * boost),
+            jumpDamage: Math.round(settings.jumpDamage * boost)
+        };
+    }
 
     /**
      * @param {number} x - Startposition (linke Kante der Hitbox)
      * @param {number} chapterIndex - Kapitel ab 0, bestimmt Tempo, Pausen und Schaden
+     * @param {boolean} isFinale - letztes Level des Kapitels: Boss wird verstärkt
      */
-    constructor(x, chapterIndex = 0) {
+    constructor(x, chapterIndex = 0, isFinale = false) {
         super().loadImage(this.walkImages[0]);
-        this.settings = ENDBOSS_CHAPTER_SETTINGS[chapterIndex];
+        let chapterSettings = ENDBOSS_CHAPTER_SETTINGS[chapterIndex];
+        this.settings = isFinale ? Endboss.boostForFinale(chapterSettings) : chapterSettings;
         this.positionX = x - ENDBOSS_FRAME_PADDING;
         this.homeX = this.getBodyLeft();
         this.loadImages(this.walkImages);
