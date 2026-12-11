@@ -274,7 +274,7 @@ class Endboss extends MovableObjects {
         this.onceFrame = 0;
         let character = this.world.character;
         if (this.jumpType == 'attack' && !character.isAboveGround() && character.isColliding(this)) {
-            this.world.hurtCharacter(this.settings.jumpDamage);
+            this.world.hurtCharacter(this.settings.jumpDamage, this);
         }
     }
 
@@ -373,7 +373,7 @@ class Endboss extends MovableObjects {
         }
         if (this.onceFrame >= 4 && this.onceFrame <= 5 && !this.hasPecked && this.getGapToCharacter() < ENDBOSS_PECK_REACH) {
             this.hasPecked = true;
-            this.world.hurtCharacter(this.settings.peckDamage);
+            this.world.hurtCharacter(this.settings.peckDamage, this);
         }
     }
 

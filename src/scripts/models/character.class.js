@@ -1,5 +1,10 @@
 const CHARACTER_SLEEP_DELAY = 2500;    // nach so vielen ms ohne Eingabe schläft Pepe ein (DA: spätestens nach 15 s)
 
+const CHARACTER_KNOCKBACK_SPEED_X = 6;     // Rückstoß nach hinten bei Schaden (Pixel pro Frame, wird schnell langsamer)
+const CHARACTER_KNOCKBACK_SPEED_Y = 12.5;  // kleiner Hüpfer nach oben (Sprung: 30); Vielfaches der Schwerkraft 2,5, sonst landet Pepe unter der Bodenlinie
+const CHARACTER_KNOCKBACK_FRICTION = 0.4;  // so viel langsamer wird der Rückstoß pro Frame (ca. 45 px, 0,25 s ohne Steuerung)
+const CHARACTER_KNOCKBACK_LOCK = 600;      // so lange (ms ab Treffer) kann Pepe nicht zurück Richtung Gegner laufen und nichts zertreten
+
 class Character extends MovableObjects {
     characterImgs = [
         'assets/imgs/character/walk/walk_1.png',
@@ -101,6 +106,9 @@ class Character extends MovableObjects {
     hasMasterCoin = false;
     lastActionTime = new Date().getTime();   // letzte Eingabe oder letzter Treffer
     hasFallenAsleep = false;                 // Einschlaf-Animation ist durch, jetzt läuft die Schlafschleife
+    knockbackSpeedX = 0;                     // aktueller Rückstoß, negativ = nach links; solange er läuft, gibt es keine Steuerung
+    knockbackDirection = 0;                  // Richtung des letzten Rückstoßes (-1 links, 1 rechts)
+    knockbackTime = 0;                       // Zeitpunkt des letzten Rückstoßes
 
     offset = {
         top: 9,
@@ -115,11 +123,16 @@ class Character extends MovableObjects {
             if (this.isActive()) {
                 this.wakeUp();
             }
-            if (this.world.keyboard.left && this.positionX > this.world.level.levelStartX) {
+            if (this.knockbackSpeedX != 0) {
+                this.updateKnockback();
+                this.world.camera_x = -this.positionX + 100;
+                return;
+            }
+            if (this.world.keyboard.left && this.positionX > this.world.level.levelStartX && !this.isMoveLocked(-1)) {
                 this.moveLeft();
                 this.otherDirection = true;
             }
-            if (this.world.keyboard.right && this.world.level.levelEndX > this.positionX) {
+            if (this.world.keyboard.right && this.world.level.levelEndX > this.positionX && !this.isMoveLocked(1)) {
                 this.moveRight();
                 this.otherDirection = false;
             }
@@ -180,6 +193,45 @@ class Character extends MovableObjects {
                 this.currentImage = 0;   // Schlafschleife beginnt mit dem ersten Z
             });
         }
+    }
+
+    /**
+     * Schleudert Pepe nach einem Treffer ein Stück weg vom Gegner und leicht nach oben.
+     * @param {number} [sourceX] - Mitte des Verursachers; ohne Angabe geht es entgegen der Blickrichtung
+     */
+    knockBack(sourceX) {
+        let centerX = this.positionX + this.width / 2;
+        let direction = sourceX === undefined ? (this.otherDirection ? 1 : -1) : (centerX < sourceX ? -1 : 1);
+        this.knockbackSpeedX = direction * CHARACTER_KNOCKBACK_SPEED_X;
+        this.knockbackDirection = direction;
+        this.knockbackTime = new Date().getTime();
+        if (!this.isAboveGround()) {
+            this.speedY = CHARACTER_KNOCKBACK_SPEED_Y;
+        }
+    }
+
+    /**
+     * Kurz nach einem Treffer darf Pepe nicht zurück zum Gegner laufen (weg von ihm schon).
+     * @param {number} direction - gewünschte Laufrichtung (-1 links, 1 rechts)
+     * @returns {boolean} true, wenn diese Richtung gerade gesperrt ist
+     */
+    isMoveLocked(direction) {
+        return this.isRecoveringFromHit() && direction == -this.knockbackDirection;
+    }
+
+    /**
+     * @returns {boolean} true kurz nach einem Treffer: dann kann Pepe auch keinen Gegner zertreten
+     */
+    isRecoveringFromHit() {
+        return new Date().getTime() - this.knockbackTime < CHARACTER_KNOCKBACK_LOCK;
+    }
+
+    // bewegt Pepe mit dem Rückstoß, bremst ihn ab und hält ihn im Level
+    updateKnockback() {
+        let level = this.world.level;
+        this.positionX = Math.min(Math.max(this.positionX + this.knockbackSpeedX, level.levelStartX), level.levelEndX);
+        let speed = Math.max(0, Math.abs(this.knockbackSpeedX) - CHARACTER_KNOCKBACK_FRICTION);
+        this.knockbackSpeedX = Math.sign(this.knockbackSpeedX) * speed;
     }
 
     isDeadAnimationFinished() {

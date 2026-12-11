@@ -131,7 +131,7 @@ class World {
         this.eggs.forEach((egg) => {
             if (egg.hits(this.character)) {
                 egg.splash();
-                this.hurtCharacter(egg.damage);
+                this.hurtCharacter(egg.damage, egg);
             }
         });
         this.eggs = this.eggs.filter(egg => !egg.isFinished);
@@ -202,7 +202,7 @@ class World {
     // Gegner, auf die der Character von oben fällt, werden getroffen (Küken: sofort besiegt, Huhn: 2 Sprünge)
     // Kettensprünge: nach jedem Treffer prallt der Character ab und kann direkt auf den nächsten (oder denselben) Gegner fallen
     checkStomps() {
-        if (this.character.isDead()) return;
+        if (this.character.isDead() || this.character.isRecoveringFromHit()) return;
         let enemy = this.level.enemies.find(e => e.canBeStompedBy(this.character));
         if (enemy) {
             enemy.stomp();
@@ -219,7 +219,7 @@ class World {
         setStoppableInterval(() => {
             this.level.enemies.forEach((enemy) => {
                 if (!this.isWon && !this.isHarmless(enemy) && this.character.isColliding(enemy)) {
-                    this.hurtCharacter();
+                    this.hurtCharacter(10, enemy);
                 }
             });
         }, 200);
@@ -228,11 +228,25 @@ class World {
     /**
      * Fügt dem Character Schaden zu und aktualisiert die Lebensanzeige.
      * @param {number} damage - abgezogene Lebenspunkte (Standard wie bei Gegnerkontakt)
+     * @param {MovableObjects} [source] - Verursacher, von ihm weg wird Pepe zurückgestoßen
      */
-    hurtCharacter(damage = 10) {
+    hurtCharacter(damage = 10, source) {
         if (this.isWon || this.character.isDead()) return;
         this.character.hit(damage);
         this.statusBar.setPercentage(this.character.hp);
+        if (!this.character.isDead()) {
+            this.character.knockBack(source ? this.getHitboxCenterX(source) : undefined);
+        }
+    }
+
+    /**
+     * @param {MovableObjects} object - Gegner, Ei usw.
+     * @returns {number} Mitte der Hitbox (die Bilder haben teils leere Ränder)
+     */
+    getHitboxCenterX(object) {
+        let left = object.positionX + object.offset.left;
+        let right = object.positionX + object.width - object.offset.right;
+        return (left + right) / 2;
     }
 
     setWorld() {
