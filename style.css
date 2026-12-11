@@ -3,43 +3,23 @@
     src: url('assets/fonts/Silkscreen-Regular.ttf') format('truetype');
 }
 
+@font-face {
+    font-family: 'Bungee';
+    src: url('assets/fonts/Bungee-Regular.ttf') format('truetype');
+}
+
 body{
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
 
     height: 100dvh;
     margin: 0;
     overflow: hidden;
 
-    gap: clamp(8px, 4vh, 40px);
-
     background: #2e3354 url('assets/imgs/ui/page_bg_canyon.png') center / cover no-repeat fixed;
     image-rendering: pixelated;
-}
-
-h1 {
-    margin: clamp(8px, 3vh, 32px) 0 0;
-    font-size: clamp(20px, 4vw, 32px);
-    text-align: center;
-    color: #ffd23f;
-    text-shadow:
-        -2px -2px 0 #3b1f0e,
-        2px -2px 0 #3b1f0e,
-        -2px 2px 0 #3b1f0e,
-        2px 2px 0 #3b1f0e,
-        4px 4px 0 #8b3a1a;
-}
-
-/* niedrige Bildschirme (z. B. Handy quer): Überschrift ausblenden, damit das Spiel möglichst groß ist */
-@media (max-height: 560px) {
-    h1 {
-        display: none;
-    }
-
-    body {
-        justify-content: center;
-    }
 }
 
 canvas{
@@ -198,22 +178,18 @@ canvas{
 
 .menu-title {
     margin: 0 0 12px;
-    font-size: 56px;
+    font-family: 'Bungee', sans-serif;
+    font-size: 38px;
     font-weight: normal;
+    white-space: nowrap;
     color: #ffd23f;
     text-shadow:
         -3px -3px 0 #3b1f0e,
         3px -3px 0 #3b1f0e,
         -3px 3px 0 #3b1f0e,
         3px 3px 0 #3b1f0e,
-        6px 6px 0 rgba(0, 0, 0, 0.45);
-}
-
-/* "Pepe & the" klein darüber, "Chicken Chaos" groß darunter */
-.menu-title-top {
-    display: block;
-    font-size: 28px;
-    text-align: center;
+        5px 5px 0 #8b3a1a,
+        6px 6px 0 #3b1f0e;
 }
 
 .menu-subtitle {

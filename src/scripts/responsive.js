@@ -8,7 +8,7 @@ const SCREEN_PADDING = 16;     // Mindestabstand zum Fensterrand
 function fitGameToScreen() {
     let frame = document.getElementById('gameFrame');
     let availableWidth = window.innerWidth - SCREEN_PADDING * 2;
-    let availableHeight = window.innerHeight - frame.getBoundingClientRect().top - SCREEN_PADDING;
+    let availableHeight = window.innerHeight - SCREEN_PADDING * 2;
     let scale = Math.min(availableWidth / GAME_WIDTH, availableHeight / GAME_HEIGHT, MAX_GAME_SCALE);
     scale = Math.max(scale, 0.1);
     document.getElementById('gameContainer').style.transform = `scale(${scale})`;
