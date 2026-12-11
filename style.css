@@ -702,3 +702,20 @@ canvas{
 .danger-btn:hover {
     background-color: #d9503f;
 }
+
+/* Hauptmenü mit 5 Buttons kompakter, damit alles ins Spielfenster passt */
+#mainMenu {
+    gap: 8px;
+}
+
+#mainMenu .menu-title {
+    margin-bottom: 4px;
+}
+
+#mainMenu .menu-buttons {
+    gap: 10px;
+}
+
+#mainMenu .menu-btn {
+    padding: 5px 0;
+}

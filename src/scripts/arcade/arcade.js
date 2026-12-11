@@ -21,6 +21,8 @@ function hasPassedArcade() {
  */
 function initArcade() {
     if (hasPassedArcade()) return;
+    isArcadeStarting = false;
+    document.getElementById('arcadeLoading').classList.remove('is-visible');
     renderArcadeList();
     fitArcadeStage();
     window.addEventListener('resize', fitArcadeStage);
@@ -121,4 +123,14 @@ function pressArcadeButton(buttonId, action) {
 function fitArcadeStage() {
     let scale = Math.min(window.innerWidth / ARCADE_STAGE_WIDTH, window.innerHeight / ARCADE_STAGE_HEIGHT);
     document.getElementById('arcadeStage').style.transform = `scale(${scale})`;
+}
+
+
+/**
+ * Verlässt das Spiel und zeigt wieder den Arcade-Automaten (Beenden-Button im Hauptmenü).
+ */
+function openArcade() {
+    sessionStorage.removeItem(ARCADE_SESSION_KEY);
+    document.documentElement.classList.remove('arcade-passed');
+    initArcade();
 }
