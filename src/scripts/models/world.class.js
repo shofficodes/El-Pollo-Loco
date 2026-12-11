@@ -203,11 +203,20 @@ class World {
         setStoppableInterval(() => {
             this.level.enemies.forEach((enemy) => {
                 if (!this.isWon && !this.isHarmless(enemy) && this.character.isColliding(enemy)) {
-                    this.character.hit();
-                    this.statusBar.setPercentage(this.character.hp);
+                    this.hurtCharacter();
                 }
             });
         }, 200);
+    }
+
+    /**
+     * Fügt dem Character Schaden zu und aktualisiert die Lebensanzeige.
+     * @param {number} damage - abgezogene Lebenspunkte (Standard wie bei Gegnerkontakt)
+     */
+    hurtCharacter(damage = 10) {
+        if (this.isWon || this.character.isDead()) return;
+        this.character.hit(damage);
+        this.statusBar.setPercentage(this.character.hp);
     }
 
     setWorld() {

@@ -3,6 +3,12 @@ const ENDBOSS_FRAME_PADDING = 47;    // leerer Rand links im Frame (Platz für A
 const ENDBOSS_WALK_SPEED = 1.5;      // Pixel pro Frame (60 fps), Pepe läuft 5
 const ENDBOSS_RETURN_SPEED = 8;      // schneller als Pepe: er kann den Boss auf dem Rückweg nicht einholen
 const ENDBOSS_TERRITORY = 720 * 1.5; // Revier: 1,5 Canvasbreiten links vom Startpunkt
+const ENDBOSS_ATTACK_RANGE = 120;    // ab diesem Abstand (Hitbox-Kante zu Hitbox-Kante) greift er an
+const ENDBOSS_CHARGE_SPEED = 6;      // Ansturm während der Angriffs-Frames 3-5
+const ENDBOSS_PECK_REACH = 45;       // der Kopf schnellt beim Hacken so weit über die Hitbox hinaus
+const ENDBOSS_STOP_GAP = 20;         // so dicht läuft er an den Character heran und wartet dann auf den nächsten Angriff
+const ENDBOSS_PECK_DAMAGE = 25;      // Schaden eines Hackers (Gegnerkontakt: 10)
+const ENDBOSS_ATTACK_COOLDOWN = 1500; // Pause zwischen zwei Angriffen in ms
 const ENDBOSS_CORPSE_TIME = 1000;    // so lange bleibt der letzte Tod-Frame liegen, dann kommt der Sieg
 const ENDBOSS_SIGHT_DISTANCE = 420;  // so nah muss der Character kommen, damit der Endboss ihn bemerkt (Abstand Character bis Schnabel)
 
@@ -62,6 +68,18 @@ class Endboss extends MovableObjects {
     ];
     isRemoveScheduled = false;
 
+    // ausholen (1-2), losstürmen (3), hacken (4-5), aufrichten (6)
+    attackImages = [
+        'assets/imgs/enemies/endboss/attack/1.png',
+        'assets/imgs/enemies/endboss/attack/2.png',
+        'assets/imgs/enemies/endboss/attack/3.png',
+        'assets/imgs/enemies/endboss/attack/4.png',
+        'assets/imgs/enemies/endboss/attack/5.png',
+        'assets/imgs/enemies/endboss/attack/6.png'
+    ];
+    lastAttackTime = 0;
+    hasPecked = false;    // pro Angriff trifft der Hacker höchstens einmal
+
     constructor(x) {
         super().loadImage(this.walkImages[0]);
         this.positionX = x - ENDBOSS_FRAME_PADDING;
@@ -70,6 +88,7 @@ class Endboss extends MovableObjects {
         this.loadImages(this.alertImages);
         this.loadImages(this.hurtImages);
         this.loadImages(this.deadImages);
+        this.loadImages(this.attackImages);
         this.animate();
     }
 
@@ -88,11 +107,65 @@ class Endboss extends MovableObjects {
             this.walkTowardsCharacter();
         } else if (this.state == 'return') {
             this.returnHome();
+        } else if (this.state == 'attack') {
+            this.updateAttack();
         }
     }
 
     /**
-     * Dreht sich zum Character und läuft auf ihn zu, bis er direkt vor ihm steht.
+     * Prüft, ob der Character nah genug für einen Angriff ist und die Abklingzeit vorbei ist.
+     * @returns {boolean} true, wenn der Endboss angreifen soll
+     */
+    canAttack() {
+        let isCooledDown = new Date().getTime() - this.lastAttackTime > ENDBOSS_ATTACK_COOLDOWN;
+        return isCooledDown && !this.world.character.isDead() && this.getGapToCharacter() < ENDBOSS_ATTACK_RANGE;
+    }
+
+    startAttack() {
+        this.hasPecked = false;
+        this.setState('attack');
+    }
+
+    /**
+     * Während der Angriffs-Frames 3-5 stürmt er nach vorne, in den Frames 4-5 trifft der Hacker.
+     * onceFrame ist die Nummer des gerade gezeigten Frames.
+     */
+    updateAttack() {
+        if (this.onceFrame >= 3 && this.onceFrame <= 5 && this.getGapToCharacter() > ENDBOSS_CHARGE_SPEED) {   // bremst kurz vor dem Character, statt hindurchzulaufen
+            this.speed = ENDBOSS_CHARGE_SPEED;
+            this.otherDirection ? this.moveRight() : this.moveLeft();
+            this.stayInTerritory();
+        }
+        if (this.onceFrame >= 4 && this.onceFrame <= 5 && !this.hasPecked && this.getGapToCharacter() < ENDBOSS_PECK_REACH) {
+            this.hasPecked = true;
+            this.world.hurtCharacter(ENDBOSS_PECK_DAMAGE);
+        }
+    }
+
+    finishAttack() {
+        this.lastAttackTime = new Date().getTime();
+        this.setState('walk');
+    }
+
+    /**
+     * Abstand zwischen der Vorderkante des Endbosses und der Hitbox des Characters (negativ = überlappen).
+     * @returns {number} Abstand in Pixeln
+     */
+    getGapToCharacter() {
+        let character = this.world.character;
+        let characterLeft = character.positionX + character.offset.left;
+        let characterRight = character.positionX + character.width - character.offset.right;
+        let bodyRight = this.positionX + this.width - this.offset.right;
+        return this.otherDirection ? characterLeft - bodyRight : this.getBodyLeft() - characterRight;
+    }
+
+    // nicht aus dem Revier laufen
+    stayInTerritory() {
+        this.positionX += Math.max(0, this.getTerritoryLeft() - this.getBodyLeft());
+    }
+
+    /**
+     * Dreht sich zum Character und läuft auf ihn zu, bis er direkt vor ihm steht. Ist er nah genug, greift er an.
      * Verlässt der Character das Revier, kehrt der Endboss zum Startpunkt zurück.
      */
     walkTowardsCharacter() {
@@ -102,10 +175,14 @@ class Endboss extends MovableObjects {
         }
         let distance = this.getCenterX(this.world.character) - this.getCenterX(this);
         this.faceRight(distance > 0);
-        if (Math.abs(distance) < ENDBOSS_WALK_SPEED) return;
+        if (this.canAttack()) {
+            this.startAttack();
+            return;
+        }
+        if (this.getGapToCharacter() < ENDBOSS_STOP_GAP) return;
         this.speed = ENDBOSS_WALK_SPEED;
         distance > 0 ? this.moveRight() : this.moveLeft();
-        this.positionX += Math.max(0, this.getTerritoryLeft() - this.getBodyLeft());   // nicht aus dem Revier laufen
+        this.stayInTerritory();
     }
 
     /**
@@ -208,6 +285,8 @@ class Endboss extends MovableObjects {
             this.playOnce(this.deadImages, () => this.scheduleRemove());
         } else if (this.state == 'alert') {
             this.playOnce(this.alertImages, () => this.setState('walk'));
+        } else if (this.state == 'attack') {
+            this.playOnce(this.attackImages, () => this.finishAttack());
         } else if (this.state == 'hurt') {
             this.playOnce(this.hurtImages, () => this.setState('walk'));
         } else if (this.state == 'walk' || this.state == 'return') {
