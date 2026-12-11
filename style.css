@@ -63,12 +63,15 @@ canvas{
     gap: 40px;
 
     background-color: rgba(40, 20, 10, 0.75);
-    font-family: 'Courier New', monospace;
+    font-family: 'Jersey 10', sans-serif;
+    letter-spacing: 1px;
 }
 
 .end-screen h2 {
     margin: 0;
-    font-size: 64px;
+    font-size: 88px;
+    font-weight: normal;
+    line-height: 1;
     text-transform: uppercase;
     letter-spacing: 6px;
     color: #f4c542;
@@ -98,8 +101,18 @@ canvas{
     box-shadow: none;
 }
 
+/* Buttons der End-Screens wie die Menü-Buttons */
+.end-screen .retry-btn {
+    padding: 4px 0;
+    font-size: 32px;
+    font-weight: normal;
+    letter-spacing: 3px;
+    text-shadow: 2px 2px 0 #3b1f0e;
+}
+
 /* zwei gleich breite Buttons nebeneinander, Next Level darunter über die volle Breite */
 .end-screen-buttons {
+    width: 440px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
@@ -114,7 +127,7 @@ canvas{
 }
 
 .you-win h2 {
-    font-size: 80px;
+    font-size: 104px;
     color: #ffd23f;
     text-shadow:
         -2px -2px 0 #3b1f0e,

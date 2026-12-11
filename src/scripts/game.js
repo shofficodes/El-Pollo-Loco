@@ -142,8 +142,9 @@ function quitGame() {
     showMenuScreen('mainMenu');
 }
 
-// vom You-Win-Screen zurück ins Hauptmenü
+// vom Game-Over- oder You-Win-Screen zurück ins Hauptmenü
 function backToMenu() {
+    document.getElementById('gameOverScreen').classList.add('d-none');
     document.getElementById('youWinScreen').classList.add('d-none');
     quitGame();
 }

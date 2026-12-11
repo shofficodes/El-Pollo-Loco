@@ -173,7 +173,10 @@
 
         <div id="gameOverScreen" class="end-screen d-none">
             <h2 data-i18n="gameOver">Game Over</h2>
-            <button class="retry-btn" onclick="restartGame()" data-i18n="retry">Neustart</button>
+            <div class="end-screen-buttons">
+                <button class="retry-btn" onclick="backToMenu()" data-i18n="menu">Menü</button>
+                <button class="retry-btn" onclick="restartGame()" data-i18n="retry">Neustart</button>
+            </div>
         </div>
 
         <div id="youWinScreen" class="end-screen you-win d-none">
