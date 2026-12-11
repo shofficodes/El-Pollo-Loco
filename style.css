@@ -8,6 +8,11 @@
     src: url('assets/fonts/Bungee-Regular.ttf') format('truetype');
 }
 
+@font-face {
+    font-family: 'Jersey 10';
+    src: url('assets/fonts/Jersey10-Regular.ttf') format('truetype');
+}
+
 body{
     display: flex;
     flex-direction: column;
@@ -142,7 +147,8 @@ canvas{
     align-items: center;
     justify-content: center;
 
-    font-family: 'Silkscreen', monospace;
+    font-family: 'Jersey 10', sans-serif;
+    letter-spacing: 1px;
     color: #fff4d6;
     background-image:
         linear-gradient(rgba(40, 20, 10, 0.55), rgba(40, 20, 10, 0.55)),
@@ -194,7 +200,7 @@ canvas{
 
 .menu-subtitle {
     margin: 0;
-    font-size: 36px;
+    font-size: 44px;
     font-weight: normal;
     color: #ffd23f;
     text-shadow: 4px 4px 0 #3b1f0e;
@@ -208,15 +214,19 @@ canvas{
 
 .menu-btn {
     width: 260px;
-    padding: 8px 0;
-    font-size: 24px;
+    padding: 4px 0;
+    font-size: 32px;
     font-weight: normal;
+    letter-spacing: 3px;
+    text-shadow: 2px 2px 0 #3b1f0e;
 }
 
 .back-btn {
-    padding: 6px 28px;
-    font-size: 18px;
+    padding: 2px 28px;
+    font-size: 26px;
     font-weight: normal;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 #3b1f0e;
     background-color: #8b3a1a;
 }
 
@@ -267,7 +277,7 @@ canvas{
 
 .chapter-title {
     margin: 0 0 6px;
-    font-size: 18px;
+    font-size: 24px;
     font-weight: normal;
     color: #fff4d6;
     text-shadow: 2px 2px 0 #3b1f0e;
@@ -282,7 +292,7 @@ canvas{
     position: relative;
     width: 56px;
     height: 48px;
-    font-size: 22px;
+    font-size: 30px;
     color: #fff4d6;
     background-color: #e07b39;
     border: 4px solid #3b1f0e;
@@ -335,7 +345,7 @@ canvas{
 
 .shop-tab {
     padding: 6px 14px;
-    font-size: 16px;
+    font-size: 22px;
     color: #fff4d6;
     background-color: #464654;
     border: 4px solid #3b1f0e;
@@ -350,7 +360,7 @@ canvas{
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 22px;
+    font-size: 28px;
     text-shadow: 2px 2px 0 #3b1f0e;
 }
 
@@ -390,7 +400,7 @@ canvas{
 }
 
 .shop-item-name {
-    font-size: 15px;
+    font-size: 20px;
 }
 
 .shop-buy-btn {
@@ -398,7 +408,7 @@ canvas{
     align-items: center;
     gap: 2px;
     padding: 0 10px 0 2px;
-    font-size: 16px;
+    font-size: 22px;
     color: #fff4d6;
     background-color: #4caf50;
     border: 3px solid #3b1f0e;
@@ -421,7 +431,7 @@ canvas{
 
 .shop-select-btn {
     padding: 2px 10px;
-    font-size: 13px;
+    font-size: 18px;
 }
 
 /* gesperrt bis genug MasterCoins gesammelt sind, gleiche Größe wie der Kauf-Button */
@@ -430,7 +440,7 @@ canvas{
     align-items: center;
     gap: 4px;
     padding: 0 6px 0 10px;
-    font-size: 16px;
+    font-size: 22px;
     color: #8a8a9a;
     background-color: #464654;
     border: 3px solid #3b1f0e;
@@ -444,7 +454,7 @@ canvas{
 }
 
 .shop-owned {
-    font-size: 13px;
+    font-size: 18px;
     color: #ffd23f;
 }
 
@@ -497,7 +507,7 @@ canvas{
     justify-content: space-between;
     align-items: center;
     min-height: 28px;
-    font-size: 15px;
+    font-size: 20px;
 }
 
 .option-row input[type="range"] {
@@ -514,7 +524,7 @@ canvas{
 .option-select,
 .option-btn {
     font-family: inherit;
-    font-size: 13px;
+    font-size: 18px;
     color: #fff4d6;
     background-color: #464654;
     border: 3px solid #3b1f0e;
@@ -530,7 +540,8 @@ canvas{
 
 .pause-screen {
     z-index: 2;
-    font-family: 'Silkscreen', monospace;
+    font-family: 'Jersey 10', sans-serif;
+    letter-spacing: 1px;
 }
 
 .pause-screen h2 {
@@ -546,7 +557,7 @@ canvas{
 .pause-btn {
     width: 260px;
     padding: 8px 0;
-    font-size: 24px;
+    font-size: 32px;
     font-weight: normal;
 }
 
@@ -560,7 +571,8 @@ canvas{
     align-items: center;
     justify-content: center;
     background-color: rgba(0, 0, 0, 0.45);
-    font-family: 'Silkscreen', monospace;
+    font-family: 'Jersey 10', sans-serif;
+    letter-spacing: 1px;
 }
 
 .chapter-dialog.d-none {
@@ -581,7 +593,7 @@ canvas{
 
 .chapter-dialog-box h2 {
     margin: 0;
-    font-size: 48px;
+    font-size: 56px;
     font-weight: normal;
     color: #ffd23f;
     text-shadow: 4px 4px 0 #8b3a1a;
@@ -589,7 +601,7 @@ canvas{
 
 .chapter-dialog-box p {
     margin: 0;
-    font-size: 20px;
+    font-size: 26px;
     color: #fff4d6;
     text-align: center;
 }
@@ -599,7 +611,7 @@ canvas{
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 32px;
+    font-size: 40px;
     color: #ffd23f;
     text-shadow: 3px 3px 0 #8b3a1a;
     animation: chapter-bonus-pop 0.5s ease-out 0.4s both;
@@ -657,8 +669,8 @@ canvas{
 .reset-progress-btn {
     margin-top: 4px;
     padding: 4px 12px;
-    font-family: inherit;
-    font-size: 14px;
+    font-size: 22px;
+    letter-spacing: 2px;
     color: #ffb4a0;
     background: none;
     border: none;
@@ -675,12 +687,12 @@ canvas{
 }
 
 .reset-dialog-box h2 {
-    font-size: 32px;
+    font-size: 40px;
     text-align: center;
 }
 
 .reset-dialog-box p {
-    font-size: 15px;
+    font-size: 20px;
     line-height: 1.5;
 }
 
@@ -706,5 +718,13 @@ canvas{
 }
 
 #mainMenu .menu-btn {
-    padding: 5px 0;
+    padding: 0;
+}
+
+/* Überschriften und Tabs in Großbuchstaben (Jersey 10 hat auch Kleinbuchstaben) */
+.menu-subtitle,
+.shop-tab,
+.reset-dialog-box h2,
+.chapter-dialog-box h2 {
+    text-transform: uppercase;
 }
