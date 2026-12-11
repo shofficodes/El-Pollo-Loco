@@ -12,9 +12,18 @@ class Chick extends MovableObjects {
         'assets/imgs/enemies/chick/walk/6.png'
     ];
     deadImage = 'assets/imgs/enemies/chick/dead/1.png';
+    explodeImages = [
+        'assets/imgs/enemies/chick/explode/1.png',
+        'assets/imgs/enemies/chick/explode/2.png',
+        'assets/imgs/enemies/chick/explode/3.png',
+        'assets/imgs/enemies/chick/explode/4.png',
+        'assets/imgs/enemies/chick/explode/5.png',
+        'assets/imgs/enemies/chick/explode/6.png'
+    ];
 
     hp = 1;
-    isSquashed = false;
+    isSquashed = false;      // durch Draufspringen besiegt
+    isExploding = false;     // durch Chili besiegt
 
     // das Küken füllt nur die untere Hälfte des 128er-Bildes
     offset = {
@@ -29,6 +38,7 @@ class Chick extends MovableObjects {
         this.positionX = x;
         this.loadImages(this.walkImages);
         this.loadImages([this.deadImage]);
+        this.loadImages(this.explodeImages);
         this.speed = CHICK_MIN_SPEED + Math.random() * CHICK_SPEED_RANGE;
         this.applyGravity();
         this.animate();
@@ -36,10 +46,11 @@ class Chick extends MovableObjects {
 
     animate() {
         setStoppableInterval(() => {
-            if (!this.isSquashed) this.moveLeft();
+            if (!this.isDefeated()) this.moveLeft();
         }, 1000 / 60);
         setStoppableInterval(() => {
-            if (!this.isSquashed) this.playAnimation(this.walkImages);
+            if (this.isExploding) this.playOnce(this.explodeImages, () => this.hp = 0);
+            else if (!this.isSquashed) this.playAnimation(this.walkImages);
         }, 1000 / 15);
     }
 
@@ -49,12 +60,23 @@ class Chick extends MovableObjects {
      * @returns {boolean} true, wenn das Küken zerdrückt wird
      */
     canBeStompedBy(character) {
-        return !this.isSquashed && character.isFallingOn(this);
+        return !this.isDefeated() && character.isFallingOn(this);
     }
 
-    // zerdrückte Küken verletzen nicht mehr
+    // besiegte Küken verletzen nicht mehr
     isHarmless() {
-        return this.isSquashed;
+        return this.isDefeated();
+    }
+
+    isDefeated() {
+        return this.isSquashed || this.isExploding;
+    }
+
+    // Chili-Treffer: Küken explodiert
+    hit() {
+        if (this.isDefeated()) return;
+        this.isExploding = true;
+        this.onceFrame = 0;
     }
 
     /**

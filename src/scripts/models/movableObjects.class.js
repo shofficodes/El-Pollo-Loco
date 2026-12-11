@@ -18,6 +18,22 @@ class MovableObjects extends DrawableObject {
             this.positionY + this.offset.top < movableObject.positionY + movableObject.height - movableObject.offset.bottom;
     }
 
+    onceFrame = 0;   // aktueller Frame einer einmal abgespielten Animation
+
+    /**
+     * Spielt eine Animation genau einmal ab und ruft danach onFinished auf.
+     * @param {string[]} images - Bilder der Animation
+     * @param {Function} onFinished - wird nach dem letzten Bild aufgerufen
+     */
+    playOnce(images, onFinished) {
+        if (this.onceFrame < images.length) {
+            this.img = this.imageCache[images[this.onceFrame]];
+            this.onceFrame++;
+        } else {
+            onFinished();
+        }
+    }
+
     playAnimation(arr) {
         let i = this.currentImage % arr.length;
         this.img = this.imageCache[arr[i]];

@@ -12,6 +12,14 @@ class Chicken extends MovableObjects {
         'assets/imgs/enemies/chicken/chicken_hurt/2.png',
         'assets/imgs/enemies/chicken/chicken_hurt/3.png'
     ];
+    explodeImages = [
+        'assets/imgs/enemies/chicken/chicken_explode/1.png',
+        'assets/imgs/enemies/chicken/chicken_explode/2.png',
+        'assets/imgs/enemies/chicken/chicken_explode/3.png',
+        'assets/imgs/enemies/chicken/chicken_explode/4.png',
+        'assets/imgs/enemies/chicken/chicken_explode/5.png',
+        'assets/imgs/enemies/chicken/chicken_explode/6.png'
+    ];
     deadImages = [
         'assets/imgs/enemies/chicken/chicken_dead/1.png',
         'assets/imgs/enemies/chicken/chicken_dead/2.png',
@@ -22,8 +30,8 @@ class Chicken extends MovableObjects {
     hp = 1;
     stompCount = 0;          // 1. Sprung: Schaden, 2. Sprung: besiegt
     isTakingHit = false;     // Hurt-Animation läuft
-    isDying = false;         // Death-Animation läuft
-    onceFrame = 0;           // aktueller Frame einer einmal abgespielten Animation
+    isDying = false;         // Death-Animation läuft (nach 2. Sprung)
+    isExploding = false;     // Explosions-Animation läuft (nach Chili-Treffer)
     isRemoveScheduled = false;
 
     offset = {
@@ -41,6 +49,7 @@ class Chicken extends MovableObjects {
         this.loadImages(this.chickenImages);
         this.loadImages(this.hurtImages);
         this.loadImages(this.deadImages);
+        this.loadImages(this.explodeImages);
         this.speed = 0.15 + Math.random() * 0.5;
         this.applyGravity();
         this.animate();
@@ -48,13 +57,15 @@ class Chicken extends MovableObjects {
 
     animate() {
         setStoppableInterval(() => {
-            if (!this.isTakingHit && !this.isDying) this.moveLeft();
+            if (!this.isTakingHit && !this.isDefeated()) this.moveLeft();
         }, 1000 / 60);
         setStoppableInterval(() => this.updateAnimation(), 1000 / 9);
     }
 
     updateAnimation() {
-        if (this.isDying) {
+        if (this.isExploding) {
+            this.playOnce(this.explodeImages, () => this.hp = 0);
+        } else if (this.isDying) {
             this.playOnce(this.deadImages, () => this.scheduleRemove());
         } else if (this.isTakingHit) {
             this.playOnce(this.hurtImages, () => this.isTakingHit = false);
@@ -63,28 +74,18 @@ class Chicken extends MovableObjects {
         }
     }
 
-    /**
-     * Spielt eine Animation genau einmal ab und ruft danach onFinished auf.
-     * @param {string[]} images - Bilder der Animation
-     * @param {Function} onFinished - wird nach dem letzten Bild aufgerufen
-     */
-    playOnce(images, onFinished) {
-        if (this.onceFrame < images.length) {
-            this.img = this.imageCache[images[this.onceFrame]];
-            this.onceFrame++;
-        } else {
-            onFinished();
-        }
-    }
-
     // auch während der Hurt-Animation: so kann der Character nach dem Abprallen direkt ein 2. Mal landen
     canBeStompedBy(character) {
-        return !this.isDying && character.isFallingOn(this);
+        return !this.isDefeated() && character.isFallingOn(this);
     }
 
-    // während Hurt- und Death-Animation verletzt das Huhn nicht
+    // während Hurt-, Death- und Explosions-Animation verletzt das Huhn nicht
     isHarmless() {
-        return this.isTakingHit || this.isDying;
+        return this.isTakingHit || this.isDefeated();
+    }
+
+    isDefeated() {
+        return this.isDying || this.isExploding;
     }
 
     // Character springt auf das Huhn: 1. Mal Schaden, 2. Mal besiegt
@@ -98,13 +99,16 @@ class Chicken extends MovableObjects {
         }
     }
 
-    // Chili-Treffer: Huhn wird sofort besiegt, aber mit Death-Animation
+    // Chili-Treffer: Huhn explodiert
     hit() {
-        this.die();
+        if (this.isDefeated()) return;
+        this.isExploding = true;
+        this.isTakingHit = false;
+        this.onceFrame = 0;
     }
 
     die() {
-        if (this.isDying) return;
+        if (this.isDefeated()) return;
         this.isDying = true;
         this.isTakingHit = false;
         this.onceFrame = 0;
