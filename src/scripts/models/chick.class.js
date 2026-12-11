@@ -33,13 +33,17 @@ class Chick extends MovableObjects {
         bottom: 0
     };
 
-    constructor(x) {
+    /**
+     * @param {number} x - Startposition
+     * @param {number} speedFactor - Tempo-Faktor des Levels (1 = Grundtempo)
+     */
+    constructor(x, speedFactor = 1) {
         super().loadImage('assets/imgs/enemies/chick/walk/1.png');
         this.positionX = x;
         this.loadImages(this.walkImages);
         this.loadImages([this.deadImage]);
         this.loadImages(this.explodeImages);
-        this.speed = CHICK_MIN_SPEED + Math.random() * CHICK_SPEED_RANGE;
+        this.speed = (CHICK_MIN_SPEED + Math.random() * CHICK_SPEED_RANGE) * speedFactor;
         this.applyGravity();
         this.animate();
     }
@@ -95,10 +99,10 @@ class Chick extends MovableObjects {
      * @param {number} maxX - rechter Rand
      * @returns {Chick[]} die neuen Küken
      */
-    static spawnRandom(amount, minX, maxX) {
+    static spawnRandom(amount, minX, maxX, speedFactor = 1) {
         let chicks = [];
         for (let i = 0; i < amount; i++) {
-            chicks.push(new Chick(minX + Math.random() * (maxX - minX)));
+            chicks.push(new Chick(minX + Math.random() * (maxX - minX), speedFactor));
         }
         return chicks;
     }

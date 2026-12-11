@@ -41,7 +41,11 @@ class Chicken extends MovableObjects {
         bottom: 0
     };
 
-    constructor(x) {
+    /**
+     * @param {number} x - Startposition
+     * @param {number} speedFactor - Tempo-Faktor des Levels (1 = Grundtempo)
+     */
+    constructor(x, speedFactor = 1) {
         super().loadImage('assets/imgs/enemies/chicken/chicken_normal/1.png');
 
         this.positionX = x;
@@ -50,7 +54,7 @@ class Chicken extends MovableObjects {
         this.loadImages(this.hurtImages);
         this.loadImages(this.deadImages);
         this.loadImages(this.explodeImages);
-        this.speed = 0.15 + Math.random() * 0.5;
+        this.speed = (0.15 + Math.random() * 0.5) * speedFactor;
         this.applyGravity();
         this.animate();
     }
@@ -121,7 +125,7 @@ class Chicken extends MovableObjects {
         setTimeout(() => this.hp = 0, 500);
     }
 
-    static spawnRandom(amount, minX, maxX) {
+    static spawnRandom(amount, minX, maxX, speedFactor = 1) {
         let chickenWidth = 100;
         let characterWidth = 100;
         let pairDistance = chickenWidth;
@@ -138,7 +142,7 @@ class Chicken extends MovableObjects {
             x += offsets[i] - lastOffset;
             lastOffset = offsets[i];
             for (let j = 0; j < size; j++) {
-                chickens.push(new Chicken(x));
+                chickens.push(new Chicken(x, speedFactor));
                 x += j < size - 1 ? pairDistance : groupDistance;
             }
         });

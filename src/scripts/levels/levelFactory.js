@@ -1,18 +1,20 @@
 let currentLevel;
 let currentLevelNumber = 1;
 
-// --- Level-Regeln, gelten für alle Level (zum Optimieren) ---
+// --- Level-Regeln für alle Level (zum Optimieren) ---
 const BACKGROUND_WIDTH = 719;                                   // Breite eines Hintergrund-Abschnitts
-const LEVEL_SEGMENTS = 6;                                       // Levellänge in Hintergrund-Abschnitten
-const LEVEL_END_X = BACKGROUND_WIDTH * LEVEL_SEGMENTS;          // so weit kann der Character laufen
 const LEVEL_START_X = -Math.round(BACKGROUND_WIDTH / 3);        // 1/3 Abschnitt links vom Start zum Ausweichen
 const CHARACTER_START_X = 50;                                   // Startposition des Characters (DrawableObject)
 const CAMERA_OFFSET_X = 100;                                    // Character steht 100 px vom linken Canvas-Rand (character.class.js)
 const ENEMY_SPAWN_CANVAS_X = 490;                               // rechte Kante der Pause-Buttons im Canvas ((720 + 260) / 2)
 const ENEMY_SPAWN_MIN_X = CHARACTER_START_X - CAMERA_OFFSET_X + ENEMY_SPAWN_CANVAS_X;   // = 440, kein Gegner direkt vor den Füßen
-const LEVEL_CHICKENS = 3 * LEVEL_SEGMENTS;                      // 3 Chickens pro Abschnitt
-const LEVEL_CHICKS = Math.round(LEVEL_SEGMENTS * 1.2);          // ca. 1,2 Küken pro Abschnitt (schnell, durch Draufspringen oder Chili besiegbar)
-const LEVEL_CHILIS = Math.ceil(LEVEL_CHICKENS * 4 / 3);         // Boden-Chilis: 4 Munition pro 3 Chickens
+
+// --- Standardwerte, pro Level in levelN.js überschreibbar (segments, chickens, chicks, chilis, speed) ---
+const DEFAULT_LEVEL_SEGMENTS = 6;                               // Levellänge in Hintergrund-Abschnitten
+const DEFAULT_CHICKENS_PER_SEGMENT = 3;                         // 3 Chickens pro Abschnitt
+const DEFAULT_CHICKS_PER_SEGMENT = 1.2;                         // ca. 1,2 Küken pro Abschnitt (schnell, durch Draufspringen oder Chili besiegbar)
+const DEFAULT_CHILIS_PER_CHICKEN = 4 / 3;                       // Boden-Chilis: 4 Munition pro 3 Chickens
+const DEFAULT_ENEMY_SPEED = 1;                                  // Faktor auf das Grundtempo von Chickens und Küken
 const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
 const LEVEL_COINS = 10;                                         // Coins im ganzen Level
 
@@ -59,21 +61,42 @@ function getChapterIndex(levelNumber) {
     return CHAPTERS.length - 1;
 }
 
+/**
+ * Füllt die Level-Regeln aus levelN.js mit den Standardwerten auf.
+ * Fehlt chickens/chicks/chilis, wird es aus der Levellänge bzw. der Chicken-Zahl berechnet.
+ * @param {Object} config - LEVELn_CONFIG
+ * @returns {{segments: number, endX: number, chickens: number, chicks: number, chilis: number, speed: number}}
+ */
+function resolveLevelRules(config) {
+    let segments = config.segments ?? DEFAULT_LEVEL_SEGMENTS;
+    let chickens = config.chickens ?? DEFAULT_CHICKENS_PER_SEGMENT * segments;
+    return {
+        segments: segments,
+        endX: BACKGROUND_WIDTH * segments,                      // so weit kann der Character laufen, dahinter wartet der Endboss
+        chickens: chickens,
+        chicks: config.chicks ?? Math.round(DEFAULT_CHICKS_PER_SEGMENT * segments),
+        chilis: config.chilis ?? Math.ceil(chickens * DEFAULT_CHILIS_PER_CHICKEN),
+        speed: config.speed ?? DEFAULT_ENEMY_SPEED
+    };
+}
+
 function createLevel(config, chapterIndex) {
+    let rules = resolveLevelRules(config);
+    let spawnMaxX = rules.endX - 19;
     let layers = BACKGROUND_LAYER_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let clouds = CLOUD_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let missingCoins = LEVEL_COINS - loadSavedCoins(config.id);   // bereits gesicherte Coins werden nicht neu gespawnt
     return new Level(
         [
-            ...Chicken.spawnRandom(LEVEL_CHICKENS, ENEMY_SPAWN_MIN_X, LEVEL_END_X - 19),
-            ...Chick.spawnRandom(LEVEL_CHICKS, ENEMY_SPAWN_MIN_X, LEVEL_END_X - 19),
-            new Endboss(LEVEL_END_X + 1, chapterIndex)
+            ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
+            ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
+            new Endboss(rules.endX + 1, chapterIndex)
         ],
-        Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, LEVEL_END_X + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),
-        createBackgroundObjects(layers, -1, LEVEL_SEGMENTS + 1),   // +1 Abschnitt, damit breite Touch-Bildschirme am Levelende keine Lücke zeigen
-        ThrowableObject.spawnRandom(LEVEL_CHILIS, 200, LEVEL_END_X - 19),
-        LEVEL_END_X,
-        Coin.spawnRandom(missingCoins, 200, LEVEL_END_X - 19),
+        Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, rules.endX + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),
+        createBackgroundObjects(layers, -1, rules.segments + 1),   // +1 Abschnitt, damit breite Touch-Bildschirme am Levelende keine Lücke zeigen
+        ThrowableObject.spawnRandom(rules.chilis, 200, spawnMaxX),
+        rules.endX,
+        Coin.spawnRandom(missingCoins, 200, spawnMaxX),
         LEVEL_COINS,
         config.id,
         LEVEL_START_X
