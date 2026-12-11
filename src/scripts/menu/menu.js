@@ -221,6 +221,7 @@ function changeSetting(input) {
 
 function applySettings(settings) {
     DEBUG_HITBOXES = settings.showHitboxes;
+    document.getElementById('fpsCounter').classList.toggle('d-none', !settings.showFps);
 }
 
 function openGuideDialog() {
