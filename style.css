@@ -956,3 +956,56 @@ canvas{
     height: 48px;
     font-size: 28px;
 }
+
+/* ---------- Hochformat-Hinweis ---------- */
+
+/* liegt über der ganzen Seite, nur auf Touch-Geräten im Hochformat sichtbar */
+.rotate-hint {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+
+    font-family: 'Jersey 10', sans-serif;
+    letter-spacing: 1px;
+    color: #fff4d6;
+    background-color: rgba(40, 20, 10, 0.92);
+}
+
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+    .rotate-hint {
+        display: flex;
+    }
+}
+
+.rotate-hint h2 {
+    margin: 0;
+    font-size: 36px;
+    color: #ffd23f;
+}
+
+.rotate-hint p {
+    margin: 0;
+    font-size: 22px;
+}
+
+/* Handy-Umriss, der sich immer wieder ins Querformat dreht */
+.rotate-phone {
+    width: 44px;
+    height: 72px;
+    margin-bottom: 16px;
+    border: 6px solid #fff4d6;
+    box-shadow: 4px 4px 0 #3b1f0e;
+    animation: rotate-phone 2s steps(1) infinite;
+}
+
+@keyframes rotate-phone {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(90deg); }
+}

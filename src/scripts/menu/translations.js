@@ -56,7 +56,9 @@ const TRANSLATIONS = {
         gameOver: 'Game Over',
         youWin: 'Gewonnen!',
         nextLevel: 'Nächstes Level',
-        cactus: 'Kaktus'
+        cactus: 'Kaktus',
+        rotateDevice: 'Bitte dreh dein Gerät',
+        rotateDeviceHint: 'Das Spiel läuft nur im Querformat.'
     },
     en: {
         start: 'Start',
@@ -114,6 +116,8 @@ const TRANSLATIONS = {
         gameOver: 'Game Over',
         youWin: 'You Win!',
         nextLevel: 'Next Level',
-        cactus: 'Cactus'
+        cactus: 'Cactus',
+        rotateDevice: 'Please turn your device',
+        rotateDeviceHint: 'The game only works in landscape mode.'
     }
 };
