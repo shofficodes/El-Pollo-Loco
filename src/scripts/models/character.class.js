@@ -17,6 +17,26 @@ class Character extends MovableObjects {
         'assets/imgs/character/jump/jump_6.png'
     ];
 
+    // Frames doppelt, damit das Stehen ruhiger wirkt als das Laufen: atmen, blinzeln, umschauen
+    characterImgsIdle = [
+        'assets/imgs/character/idle/idle_1.png',
+        'assets/imgs/character/idle/idle_1.png',
+        'assets/imgs/character/idle/idle_2.png',
+        'assets/imgs/character/idle/idle_2.png',
+        'assets/imgs/character/idle/idle_3.png',
+        'assets/imgs/character/idle/idle_3.png',
+        'assets/imgs/character/idle/idle_4.png',
+        'assets/imgs/character/idle/idle_3.png',
+        'assets/imgs/character/idle/idle_1.png',
+        'assets/imgs/character/idle/idle_1.png',
+        'assets/imgs/character/idle/idle_2.png',
+        'assets/imgs/character/idle/idle_2.png',
+        'assets/imgs/character/idle/idle_5.png',
+        'assets/imgs/character/idle/idle_5.png',
+        'assets/imgs/character/idle/idle_6.png',
+        'assets/imgs/character/idle/idle_6.png'
+    ];
+
     characterImgsHurt = [
         'assets/imgs/character/hurt/hurt_1.png',
         'assets/imgs/character/hurt/hurt_2.png',
@@ -35,6 +55,7 @@ class Character extends MovableObjects {
         super().loadImage('assets/imgs/character/walk/walk_1.png');
         this.loadImages(this.characterImgs);
         this.loadImages(this.characterImgsJump);
+        this.loadImages(this.characterImgsIdle);
         this.loadImages(this.characterImgsHurt);
         this.loadImages(this.characterImgsDead);
         this.filter = getEquippedItem('character').filter;   // Skin aus dem Shop
@@ -87,10 +108,10 @@ class Character extends MovableObjects {
             }
             else if (this.isAboveGround()) {
                 this.playAnimation(this.characterImgsJump);
+            } else if (this.world.keyboard.right || this.world.keyboard.left) {
+                this.playAnimation(this.characterImgs);
             } else {
-                if (this.world.keyboard.right || this.world.keyboard.left) {
-                    this.playAnimation(this.characterImgs);
-                }
+                this.playAnimation(this.characterImgsIdle);
             }
         }, 1000 / 9);
     }
