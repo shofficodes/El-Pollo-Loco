@@ -3,6 +3,7 @@ const ENDBOSS_FRAME_PADDING = 47;    // leerer Rand links im Frame (Platz für A
 const ENDBOSS_WALK_SPEED = 1.5;      // Pixel pro Frame (60 fps), Pepe läuft 5
 const ENDBOSS_RETURN_SPEED = 8;      // schneller als Pepe: er kann den Boss auf dem Rückweg nicht einholen
 const ENDBOSS_TERRITORY = 720 * 1.5; // Revier: 1,5 Canvasbreiten links vom Startpunkt
+const ENDBOSS_CORPSE_TIME = 1000;    // so lange bleibt der letzte Tod-Frame liegen, dann kommt der Sieg
 const ENDBOSS_SIGHT_DISTANCE = 420;  // so nah muss der Character kommen, damit der Endboss ihn bemerkt (Abstand Character bis Schnabel)
 
 class Endboss extends MovableObjects {
@@ -52,6 +53,15 @@ class Endboss extends MovableObjects {
         'assets/imgs/enemies/endboss/hurt/3.png'
     ];
 
+    deadImages = [
+        'assets/imgs/enemies/endboss/dead/1.png',
+        'assets/imgs/enemies/endboss/dead/2.png',
+        'assets/imgs/enemies/endboss/dead/3.png',
+        'assets/imgs/enemies/endboss/dead/4.png',
+        'assets/imgs/enemies/endboss/dead/5.png'
+    ];
+    isRemoveScheduled = false;
+
     constructor(x) {
         super().loadImage(this.walkImages[0]);
         this.positionX = x - ENDBOSS_FRAME_PADDING;
@@ -59,6 +69,7 @@ class Endboss extends MovableObjects {
         this.loadImages(this.walkImages);
         this.loadImages(this.alertImages);
         this.loadImages(this.hurtImages);
+        this.loadImages(this.deadImages);
         this.animate();
     }
 
@@ -128,22 +139,31 @@ class Endboss extends MovableObjects {
         return this.homeX - ENDBOSS_TERRITORY;
     }
 
-    // auf dem Rückweg und während der Hurt-Animation verletzt er nicht
+    // auf dem Rückweg, während der Hurt-Animation und im Tod verletzt er nicht und kann nicht getroffen werden
     isHarmless() {
-        return this.state == 'return' || this.state == 'hurt';
+        return this.state == 'return' || this.state == 'hurt' || this.state == 'dead';
     }
 
     /**
-     * Chili-Treffer: zieht Leben ab und spielt die Hurt-Animation. Auf dem Rückweg
-     * und während der Hurt-Animation zählen Treffer nicht.
+     * Chili-Treffer: zieht Leben ab und spielt die Hurt-Animation. Der letzte Treffer startet
+     * die Tod-Animation; hp wird erst danach 0, damit er bis zum Ende sichtbar bleibt.
      * @param {number} damage - abgezogene Lebenspunkte
      */
     hit(damage) {
-        if (this.state == 'return' || this.state == 'hurt') return;
-        super.hit(damage);
-        if (!this.isDead()) {
-            this.setState('hurt');
+        if (this.isHarmless()) return;
+        if (this.hp - damage <= 0) {
+            this.setState('dead');
+            return;
         }
+        super.hit(damage);
+        this.setState('hurt');
+    }
+
+    // letzter Tod-Frame bleibt kurz liegen, danach wird der Endboss entfernt und der Sieg ausgelöst
+    scheduleRemove() {
+        if (this.isRemoveScheduled) return;
+        this.isRemoveScheduled = true;
+        setTimeout(() => this.hp = 0, ENDBOSS_CORPSE_TIME);
     }
 
     /**
@@ -184,7 +204,9 @@ class Endboss extends MovableObjects {
      * Zeigt die Animation zum aktuellen Zustand. Weitere Zustände kommen Schritt für Schritt dazu.
      */
     updateAnimation() {
-        if (this.state == 'alert') {
+        if (this.state == 'dead') {
+            this.playOnce(this.deadImages, () => this.scheduleRemove());
+        } else if (this.state == 'alert') {
             this.playOnce(this.alertImages, () => this.setState('walk'));
         } else if (this.state == 'hurt') {
             this.playOnce(this.hurtImages, () => this.setState('walk'));
