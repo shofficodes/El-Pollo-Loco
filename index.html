@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" translate="no" class="notranslate">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Browser-Übersetzung aus: das Spiel übersetzt sich selbst (DE/EN) -->
+    <meta name="google" content="notranslate">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="src/styles/arcade.css">
     <script src="src/scripts/models/world.class.js"></script>
     <script src="src/scripts/models/drawableObject.class.js"></script>
     <script src="src/scripts/models/movableObjects.class.js"></script>
@@ -40,11 +43,115 @@
     <script src="src/scripts/menu/menu.js"></script>
     
     <script src="src/scripts/game.js"></script>
+    <script src="src/scripts/arcade/arcadeData.js"></script>
+    <script src="src/scripts/arcade/arcadeTemplates.js"></script>
+    <script src="src/scripts/arcade/arcade.js"></script>
     <script src="src/scripts/responsive.js"></script>
 
     <title>Pepe &amp; the Chicken Chaos</title>
 </head>
-<body onload="initMenu()">
+<body onload="initMenu(); initArcade()">
+    <!-- Arcade-Automat: Spielauswahl vor dem Spiel, wird nach der Auswahl für diesen Tab übersprungen -->
+    <div id="arcade" class="arcade">
+        <main class="stage" id="arcadeStage" aria-label="Arcade-Automat: Pfeiltasten hoch und runter wählen ein Spiel, Enter startet">
+
+            <svg class="stage__shell" aria-hidden="true" width="960" height="1080" viewBox="0 0 960 1080" stroke="#2b1a4f" stroke-width="6" stroke-linejoin="round">
+                <ellipse cx="480" cy="1036" rx="440" ry="16" fill="#3a2a66" stroke="none"/>
+                <!-- Seitenwand -->
+                <polygon points="790,40 890,110 890,1030 790,1030" fill="#7b4fae" stroke="none"/>
+                <polygon points="858,88 890,110 890,1030 858,1030" fill="#663d96" stroke="none"/>
+                <polygon points="790,40 890,110 890,1030 790,1030" fill="none"/>
+                <path d="M848 210c.6 4.4 2.6 6.4 8.6 8.6-6 2.2-8 4.2-8.6 8.6-.6-4.4-2.6-6.4-8.6-8.6 6-2.2 8-4.2 8.6-8.6z" fill="#fff" stroke="none"/>
+                <circle cx="826" cy="300" r="4" fill="#fff" stroke="none"/>
+                <path d="M842 940c.8 5.6 3.4 8.2 11 11-7.6 2.8-10.2 5.4-11 11-.8-5.6-3.4-8.2-11-11 7.6-2.8 10.2-5.4 11-11z" fill="none" stroke="#fff" stroke-width="3"/>
+                <circle cx="860" cy="1000" r="4" fill="#fff" stroke="none"/>
+                <!-- Front -->
+                <rect x="70" y="40" width="720" height="990" rx="16" fill="#7b9cf0"/>
+                <rect x="84" y="54" width="12" height="962" rx="6" fill="#9cb6ff" stroke="none"/>
+                <!-- Oberer Streifen -->
+                <rect x="110" y="50" width="640" height="80" rx="10" fill="#ee82b9" stroke="none"/>
+                <rect x="110" y="104" width="640" height="26" fill="#c9649f" stroke="none"/>
+                <rect x="124" y="60" width="612" height="10" rx="5" fill="#f6a8d0" stroke="none"/>
+                <rect x="110" y="50" width="640" height="80" rx="10" fill="none"/>
+                <path d="M150 66c.8 5.6 3.4 8.2 11 11-7.6 2.8-10.2 5.4-11 11-.8-5.6-3.4-8.2-11-11 7.6-2.8 10.2-5.4 11-11z" fill="#fff" stroke="none"/>
+                <circle cx="184" cy="72" r="4" fill="#fff" stroke="none"/>
+                <path d="M710 66c.8 5.6 3.4 8.2 11 11-7.6 2.8-10.2 5.4-11 11-.8-5.6-3.4-8.2-11-11 7.6-2.8 10.2-5.4 11-11z" fill="#fff" stroke="none"/>
+                <circle cx="676" cy="84" r="4" fill="#fff" stroke="none"/>
+                <!-- Bildschirm-Vertiefung -->
+                <polygon points="110,130 750,130 710,185 150,185" fill="#454b97"/>
+                <polygon points="110,130 150,185 150,665 110,680" fill="#5a63b3"/>
+                <polygon points="750,130 710,185 710,665 750,680" fill="#5a63b3"/>
+                <polygon points="110,680 150,665 710,665 750,680" fill="#9cb6ff"/>
+                <!-- Unterbau -->
+                <polygon points="30,880 830,880 750,920 110,920" fill="#454b97"/>
+                <rect x="110" y="920" width="640" height="110" fill="#ee82b9" stroke="none"/>
+                <rect x="110" y="920" width="640" height="26" fill="#c9649f" stroke="none"/>
+                <rect x="110" y="920" width="640" height="110" fill="none"/>
+                <rect x="400" y="956" width="80" height="60" rx="8" fill="#c3bfd6"/>
+                <rect x="433" y="968" width="14" height="36" rx="7" fill="#2b1a4f" stroke="none"/>
+                <!-- Bedienfeld -->
+                <polygon points="110,680 750,680 830,830 30,830" fill="#ee82b9"/>
+                <polygon points="114,688 746,688 752,700 108,700" fill="#f6a8d0" stroke="none"/>
+                <rect x="30" y="830" width="800" height="50" fill="#c9649f"/>
+                <rect x="40" y="840" width="780" height="8" rx="4" fill="#dc7aae" stroke="none"/>
+            </svg>
+
+            <section class="screen" aria-labelledby="arcadeScreenTitle">
+                <div class="screen__curve" aria-hidden="true"></div>
+                <div class="screen__shine" aria-hidden="true"></div>
+
+                <div class="screen__content">
+                    <div class="screen__head">
+                        <h2 class="screen__title" id="arcadeScreenTitle">SPIELAUSWAHL</h2>
+                        <span class="screen__credit">CREDIT 01</span>
+                    </div>
+
+                    <ul class="game-list" id="arcadeGameList" role="listbox" aria-label="Spiele"></ul>
+
+                    <div class="screen__foot">
+                        <span>HOCH / RUNTER: WÄHLEN</span>
+                        <span class="blink">ENTER / START: SPIELEN</span>
+                    </div>
+                </div>
+
+                <div class="loading" id="arcadeLoading" aria-live="polite">
+                    <span class="loading__label">SPIEL WIRD GELADEN</span>
+                    <span class="loading__name" id="arcadeLoadingName"></span>
+                    <span class="loading__ready blink">BEREIT?</span>
+                </div>
+            </section>
+
+            <div class="control control--up">
+                <div class="control__body">
+                    <div class="control__base"></div>
+                    <button class="control__cap" id="arcadeBtnUp" type="button" onclick="moveArcadeSelection(-1)" aria-label="Hoch">
+                        <svg width="30" height="22" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" stroke="#2b1a4f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+                    </button>
+                </div>
+                <span class="control__label">HOCH</span>
+            </div>
+
+            <div class="control control--down">
+                <div class="control__body">
+                    <div class="control__base"></div>
+                    <button class="control__cap" id="arcadeBtnDown" type="button" onclick="moveArcadeSelection(1)" aria-label="Runter">
+                        <svg width="30" height="22" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" stroke="#2b1a4f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+                    </button>
+                </div>
+                <span class="control__label">RUNTER</span>
+            </div>
+
+            <div class="control control--start">
+                <div class="control__body">
+                    <div class="control__base"></div>
+                    <button class="control__cap" id="arcadeBtnStart" type="button" onclick="startArcadeGame()" aria-label="Spiel starten">START</button>
+                </div>
+                <span class="control__label">ENTER</span>
+            </div>
+
+        </main>
+    </div>
+
     <h1>Pepe &amp; the Chicken Chaos</h1>
 
     <div id="gameFrame" class="game-frame">
