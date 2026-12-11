@@ -527,12 +527,19 @@ canvas{
 .option-row input[type="range"] {
     width: 160px;
     accent-color: #e07b39;
+    cursor: pointer;
 }
 
 .toggle {
     width: 22px;
     height: 22px;
     accent-color: #e07b39;
+    cursor: pointer;
+}
+
+/* die ganze Zeile schaltet den Haken um (label), also auch dort die Hand zeigen */
+.option-row:has(.toggle) {
+    cursor: pointer;
 }
 
 .option-btn {
