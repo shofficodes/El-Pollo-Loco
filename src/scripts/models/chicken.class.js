@@ -12,9 +12,13 @@ const CHICKEN_PATROL_RANGE = 120;       // Patrouille: so weit links und rechts 
 const CHICKEN_PATROL_MIN_ROOM = 40;     // umdrehen nur, wenn hinter dem Huhn so viel Platz ist (sonst flackert es auf der Stelle)
 const CHICKEN_LEAP_SPEED_Y = 25;        // ein laufendes Huhn springt über ein patrouillierendes (ca. 135 px hoch, 0,8 s)
 const CHICKEN_LEAP_FRAMES = 48;         // so viele Frames (60 fps) ist es dabei in der Luft
+const CHICKEN_CACTUS_LANDING_MARGIN = 25;  // hinter dem Kaktus reicht weniger Luft zum Nächsten: der läuft ja weiter weg
+const CHICKEN_CACTUS_LEAP_SPEED_Y = 30; // über einen Kaktus höher (ca. 195 px, 1 s), sonst streift es ihn kurz nach dem Absprung ...
+const CHICKEN_CACTUS_LEAP_MAX_SPEED_Y = 40;   // ... bei weitem Sprung noch höher, damit es steil genug über den Kaktus kommt
 const CHICKEN_LEAP_MAX_DISTANCE = 480;  // weitester Sprung (auch über zwei Hühner hinweg)
 const CHICKEN_LEAP_MARGIN = 45;         // Sicherheitsabstand am Landeplatz: andere Hühner laufen während des Sprungs weiter
 const CHICKEN_PATROL_GIVE_UP = 2500;    // ms: findet ein wartendes Huhn so lange keinen Landeplatz, gibt die Patrouille auf und läuft mit
+const CHICKEN_CACTUS_LEAP_GAP = 75;     // so viel Luft halten Hühner zum Kaktus: dort springen laufende ab (näher dran streift der Bogen ihn), patrouillierende drehen um
 
 class Chicken extends MovableObjects {
     chickenImages = [
@@ -61,8 +65,9 @@ class Chicken extends MovableObjects {
     world;                   // wird von World.setWorld gesetzt (Pepes Position)
     isPatrolling = false;    // läuft am Boden um patrolHomeX hin und her
     patrolHomeX = 0;
-    isLeaping = false;       // springt gerade über ein patrouillierendes Huhn
+    isLeaping = false;       // springt gerade über ein patrouillierendes Huhn oder einen Kaktus
     leapSpeedX = 0;          // so weit pro Frame, dass es genau am freien Landeplatz aufkommt
+    leapTargetX = 0;         // weiter fliegt es nicht (die Timer laufen nie ganz gleichmäßig)
     blockedSince = null;     // seit wann es hinter einem patrouillierenden Huhn ohne Landeplatz wartet
     isQueued = false;        // Vordermann ist zu nah: Huhn bleibt kurz stehen (wird von World über Chicken.updateQueue gesetzt)
     gapAhead = Infinity;     // Luft bis zum nächsten Huhn in Laufrichtung (ebenfalls von Chicken.updateQueue)
@@ -205,11 +210,13 @@ class Chicken extends MovableObjects {
 
     /**
      * @param {number} distance - Sprungweite in px bis zum freien Landeplatz
+     * @param {number} [speedY] - Absprung nach oben (Vielfaches der Schwerkraft, sonst landet es neben der Bodenlinie)
      */
-    startLeap(distance) {
+    startLeap(distance, speedY = CHICKEN_LEAP_SPEED_Y) {
         this.isLeaping = true;
-        this.leapSpeedX = distance / CHICKEN_LEAP_FRAMES;
-        this.speedY = CHICKEN_LEAP_SPEED_Y;
+        this.leapTargetX = this.positionX - distance;
+        this.leapSpeedX = distance / (CHICKEN_LEAP_FRAMES * speedY / CHICKEN_LEAP_SPEED_Y);   // höher = länger in der Luft
+        this.speedY = speedY;
         this.stopCharge();
     }
 
@@ -219,16 +226,18 @@ class Chicken extends MovableObjects {
             this.isLeaping = false;
             return;
         }
-        this.positionX -= this.leapSpeedX;
+        this.positionX = Math.max(this.positionX - this.leapSpeedX, this.leapTargetX);
     }
 
     /**
      * Boden-Hühner laufen nicht ineinander: ist das nächste Huhn in Laufrichtung zu nah, wartet ein laufendes
      * Huhn, bis wieder CHICKEN_FOLLOW_GAP Luft ist, ein patrouillierendes dreht um. Steht ein patrouillierendes
-     * Huhn im Weg, springt das laufende darüber (sonst käme es nie vorbei).
+     * Huhn im Weg, springt das laufende darüber (sonst käme es nie vorbei). Kakteen zählen wie ein Huhn im Weg:
+     * laufende Hühner springen darüber, patrouillierende drehen um.
      * @param {MovableObjects[]} enemies - alle Gegner des Levels
+     * @param {Cactus[]} [cacti] - Kakteen des Levels
      */
-    static updateQueue(enemies) {
+    static updateQueue(enemies, cacti = []) {
         let walkers = enemies
             .filter(enemy => enemy instanceof Chicken && !enemy.platform && !enemy.isDefeated() && !enemy.isLeaping)
             .sort((a, b) => a.positionX - b.positionX);
@@ -237,13 +246,21 @@ class Chicken extends MovableObjects {
             let neighbor = walksRight ? walkers[i + 1] : walkers[i - 1];
             let gapLeft = walkers[i - 1] ? chicken.getHitboxLeft() - walkers[i - 1].getHitboxRight() : Infinity;
             let gapRight = walkers[i + 1] ? walkers[i + 1].getHitboxLeft() - chicken.getHitboxRight() : Infinity;
-            let gap = walksRight ? gapRight : gapLeft;
+            let cactusLeft = Cactus.findLeft(cacti, chicken.getHitboxLeft());
+            let cactusRight = Cactus.findRight(cacti, chicken.getHitboxRight());
+            let cactusAhead = walksRight ? cactusRight : cactusLeft;
+            let chickenGap = walksRight ? gapRight : gapLeft;
+            let cactusGap = Chicken.toCactusGap(cactusAhead);
+            let gap = Math.min(chickenGap, cactusGap);
             chicken.gapAhead = gap;
-            chicken.gapBehind = walksRight ? gapLeft : gapRight;
+            chicken.gapBehind = Math.min(walksRight ? gapLeft : gapRight, Chicken.toCactusGap(walksRight ? cactusLeft : cactusRight));
             chicken.isQueued = gap - Math.max(chicken.speed, 1) < CHICKEN_FOLLOW_GAP;   // gleiche Grenze, an der es auch stehen bleibt
-            let isBehindPatroller = chicken.isQueued && !chicken.isPatrolling && neighbor.isPatrolling && !chicken.isTakingHit;
-            if (isBehindPatroller) {
-                chicken.leapOrWait(neighbor, walkers);
+            let isCactusFirst = cactusGap <= chickenGap;
+            let isBehindPatroller = chicken.isQueued && !isCactusFirst && !chicken.isPatrolling && neighbor.isPatrolling && !chicken.isTakingHit;
+            if (isCactusFirst && chicken.isQueued && !chicken.isPatrolling && !chicken.isTakingHit) {
+                chicken.leapOverCactus(cactusAhead, walkers, cacti);
+            } else if (isBehindPatroller) {
+                chicken.leapOrWait(neighbor, walkers, cacti);
             } else {
                 chicken.blockedSince = null;
             }
@@ -255,9 +272,10 @@ class Chicken extends MovableObjects {
      * gibt das patrouillierende Huhn auf und läuft vorneweg nach links (so hängt nie ein Huhn fest).
      * @param {Chicken} patroller
      * @param {Chicken[]} walkers - alle Boden-Hühner
+     * @param {Cactus[]} cacti - dort landet es nicht
      */
-    leapOrWait(patroller, walkers) {
-        let distance = this.findLeapDistance(patroller, walkers);
+    leapOrWait(patroller, walkers, cacti) {
+        let distance = this.findLeapDistance(patroller.getHitboxLeft(), walkers, cacti, { canCrossCactus: false });
         if (distance) {
             this.blockedSince = null;
             this.startLeap(distance);
@@ -273,20 +291,113 @@ class Chicken extends MovableObjects {
     }
 
     /**
-     * Sucht links hinter dem patrouillierenden Huhn den ersten freien Landeplatz (notfalls hinter mehreren Hühnern).
-     * @param {Chicken} patroller - das Huhn, über das gesprungen wird
+     * Ein Kaktus zählt wie ein Huhn im Weg, nur mit mehr Abstand: so stehen Hühner davor nie zu nah zum Absprung.
+     * @param {{cactus: Cactus, gap: number}|null} found - Ergebnis von Cactus.findLeft/findRight
+     * @returns {number} Luft wie zu einem Huhn (Infinity ohne Kaktus)
+     */
+    static toCactusGap(found) {
+        return found ? found.gap - (CHICKEN_CACTUS_LEAP_GAP - CHICKEN_FOLLOW_GAP) : Infinity;
+    }
+
+    /**
+     * Springt über den Kaktus und landet mit gleichem Abstand dahinter (so streift der Bogen ihn nicht).
+     * Ist dort kein Platz, wartet es vor dem Kaktus, bis die Hühner davor weitergelaufen sind.
+     * @param {{cactus: Cactus, gap: number}} ahead - Kaktus vor dem Huhn und die Luft bis dorthin
      * @param {Chicken[]} walkers - alle Boden-Hühner
+     * @param {Cactus[]} cacti
+     */
+    leapOverCactus(ahead, walkers, cacti) {
+        let landingGap = Math.max(ahead.gap, CHICKEN_LEAP_MARGIN);
+        let distance = this.findLeapDistance(ahead.cactus.getHitboxLeft(), walkers, cacti, { landingGap: landingGap, margin: CHICKEN_CACTUS_LANDING_MARGIN });
+        let speedY = distance ? this.findCactusLeapSpeed(distance, ahead) : null;
+        if (speedY) {
+            this.blockedSince = null;
+            this.startLeap(distance, speedY);
+            return;
+        }
+        let now = new Date().getTime();
+        if (this.blockedSince === null) this.blockedSince = now;
+        if (now - this.blockedSince > CHICKEN_PATROL_GIVE_UP) {
+            this.stopPatrolsBehind(ahead.cactus, walkers);
+            this.blockedSince = null;
+        }
+    }
+
+    /**
+     * Wählt den niedrigsten Sprung, dessen Bogen den Kaktus nicht streift (je weiter der Sprung, desto steiler muss er sein).
+     * @param {number} distance - Sprungweite in px
+     * @param {{cactus: Cactus, gap: number}} ahead - Kaktus und die Luft bis dorthin
+     * @returns {number|null} Absprung nach oben, null wenn selbst der höchste Sprung den Kaktus streift
+     */
+    findCactusLeapSpeed(distance, ahead) {
+        let width = this.getHitboxRight() - this.getHitboxLeft();
+        let overlapEnd = ahead.gap + ahead.cactus.getHitboxRight() - ahead.cactus.getHitboxLeft() + width;
+        let cactusHeight = this.positionY + this.height - ahead.cactus.getHitboxTop();
+        for (let speedY = CHICKEN_CACTUS_LEAP_SPEED_Y; speedY <= CHICKEN_CACTUS_LEAP_MAX_SPEED_Y; speedY += this.acceleration) {
+            if (this.leapClears(distance, speedY, ahead.gap, overlapEnd, cactusHeight)) return speedY;
+        }
+        return null;
+    }
+
+    /**
+     * Rechnet den Sprung Schwerkraft-Schritt für Schritt nach (wie applyGravity, 25 pro Sekunde).
+     * @param {number} distance - Sprungweite
+     * @param {number} speedY - Absprung nach oben
+     * @param {number} overlapStart - ab dieser Strecke ist das Huhn waagerecht über dem Kaktus ...
+     * @param {number} overlapEnd - ... bis zu dieser
+     * @param {number} cactusHeight - so hoch muss es dabei mindestens sein
+     * @returns {boolean} true, wenn es in jedem Schritt über dem Kaktus hoch genug ist
+     */
+    leapClears(distance, speedY, overlapStart, overlapEnd, cactusHeight) {
+        let steps = 2 * speedY / this.acceleration;
+        let height = 0;
+        let rise = speedY;
+        for (let step = 1; step <= steps; step++) {
+            let nextHeight = height + rise;
+            let isOverCactus = step / steps * distance > overlapStart && (step - 1) / steps * distance < overlapEnd;
+            if (isOverCactus && Math.min(height, nextHeight) < cactusHeight) return false;
+            height = nextHeight;
+            rise -= this.acceleration;
+        }
+        return true;
+    }
+
+    /**
+     * Patrouillen hinter dem Kaktus belegen den Landeplatz: sie geben auf und laufen nach links weiter.
+     * @param {Cactus} cactus
+     * @param {Chicken[]} walkers - alle Boden-Hühner
+     */
+    stopPatrolsBehind(cactus, walkers) {
+        walkers.forEach(other => {
+            let isInLandingZone = other.getHitboxRight() <= cactus.getHitboxLeft() && other.getHitboxLeft() >= this.getHitboxLeft() - CHICKEN_LEAP_MAX_DISTANCE;
+            if (other.isPatrolling && isInLandingZone) {
+                other.isPatrolling = false;
+                other.otherDirection = false;
+            }
+        });
+    }
+
+    /**
+     * Sucht links hinter dem Hindernis den ersten freien Landeplatz (notfalls hinter mehreren Hühnern).
+     * @param {number} obstacleLeft - linke Kante des Huhns oder Kaktus, über das gesprungen wird
+     * @param {Chicken[]} walkers - alle Boden-Hühner
+     * @param {Cactus[]} [cacti] - dort landet es nicht
+     * @param {Object} [options]
+     * @param {number} [options.landingGap] - so viel Luft bleibt mindestens zwischen Hindernis und Landeplatz
+     * @param {number} [options.margin] - so viel Luft bleibt am Landeplatz zu anderen Hühnern
+     * @param {boolean} [options.canCrossCactus] - false beim Sprung über ein Huhn: der flache Bogen würde einen Kaktus dahinter streifen
      * @returns {number|null} Sprungweite in px, null wenn bis CHICKEN_LEAP_MAX_DISTANCE nichts frei ist
      */
-    findLeapDistance(patroller, walkers) {
+    findLeapDistance(obstacleLeft, walkers, cacti = [], { landingGap = CHICKEN_LEAP_MARGIN, margin = CHICKEN_LEAP_MARGIN, canCrossCactus = true } = {}) {
         let width = this.getHitboxRight() - this.getHitboxLeft();
-        let minDistance = this.getHitboxLeft() - (patroller.getHitboxLeft() - CHICKEN_LEAP_MARGIN - width);
+        let minDistance = this.getHitboxLeft() - (obstacleLeft - landingGap - width);
         for (let distance = minDistance; distance <= CHICKEN_LEAP_MAX_DISTANCE; distance += 10) {
             let landLeft = this.getHitboxLeft() - distance;
             let landRight = landLeft + width;
+            if (!canCrossCactus && Cactus.touchesAny(cacti, landLeft, this.getHitboxLeft(), CHICKEN_LEAP_MARGIN)) return null;
             let isFree = walkers.every(other => other == this ||
-                other.getHitboxRight() + CHICKEN_LEAP_MARGIN < landLeft || other.getHitboxLeft() > landRight + CHICKEN_LEAP_MARGIN);
-            if (isFree) return distance;
+                other.getHitboxRight() + margin < landLeft || other.getHitboxLeft() > landRight + margin);
+            if (isFree && !Cactus.touchesAny(cacti, landLeft, landRight, CHICKEN_LEAP_MARGIN)) return distance;
         }
         return null;
     }
@@ -417,6 +528,23 @@ class Chicken extends MovableObjects {
             if (!chicken.canCharge && role < CHICKEN_CHARGER_SHARE + CHICKEN_PATROL_SHARE) chicken.startPatrol();
             return chicken;
         });
+    }
+
+    /**
+     * Nach dem Verschieben aus den Kakteen (Cactus.moveOutOfCacti) können Hühner aufeinander stehen:
+     * schiebt jedes so weit nach rechts, dass zum Vordermann CHICKEN_FOLLOW_GAP Luft bleibt (und nie in einen Kaktus).
+     * @param {MovableObjects[]} enemies - Boden-Gegner (Küken werden übersprungen)
+     * @param {Cactus[]} cacti
+     */
+    static keepApart(enemies, cacti) {
+        let chickens = enemies.filter(enemy => enemy instanceof Chicken && !enemy.platform).sort((a, b) => a.positionX - b.positionX);
+        for (let i = 1; i < chickens.length; i++) {
+            let shift = chickens[i - 1].getHitboxRight() + CHICKEN_FOLLOW_GAP - chickens[i].getHitboxLeft();
+            if (shift <= 0) continue;
+            chickens[i].positionX += shift;
+            chickens[i].patrolHomeX += shift;
+            Cactus.moveOutOfCacti([chickens[i]], cacti);
+        }
     }
 
     /**

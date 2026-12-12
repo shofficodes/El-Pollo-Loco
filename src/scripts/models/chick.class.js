@@ -4,6 +4,10 @@ const CHICK_SQUASH_DURATION = 600;    // so lange bleibt das plattgedrückte Kü
 const CHICK_HOP_SPEED = 15;           // Absprung nach oben: ca. 55 px hoch, ca. 0,5 s in der Luft
 const CHICK_HOP_MIN_DELAY = 1200;     // ms zwischen zwei Hüpfern ...
 const CHICK_HOP_RANDOM_DELAY = 2000;  // ... plus bis zu so viel Zufall, damit man den Takt nicht lernen kann
+const CHICK_CACTUS_LEAP_GAP = 60;     // so nah am Kaktus springt das Küken ab (landet mit gleichem Abstand dahinter)
+const CHICK_LEAP_SPEED_Y = 25;        // Sprung über den Kaktus wie bei den Hühnern: ca. 135 px hoch, ...
+const CHICK_LEAP_FRAMES = 48;         // ... so viele Frames (60 fps) in der Luft
+const CHICK_NO_HOP_DISTANCE = 150;    // so kurz vor einem Kaktus hüpft es nicht mehr zufällig (sonst landet es darin)
 
 class Chick extends MovableObjects {
     walkImages = [
@@ -28,6 +32,9 @@ class Chick extends MovableObjects {
     isSquashed = false;      // durch Draufspringen besiegt
     isExploding = false;     // durch Chili besiegt
     nextHopTime = 0;
+    isLeaping = false;       // springt gerade über einen Kaktus
+    leapSpeedX = 0;
+    world;                   // wird von World.setWorld gesetzt (Kakteen des Levels)
 
     // das Küken füllt nur die untere Hälfte des 128er-Bildes
     offset = {
@@ -56,8 +63,17 @@ class Chick extends MovableObjects {
     animate() {
         setStoppableInterval(() => {
             if (this.isDefeated()) return;
+            if (this.isLeaping) {
+                this.updateLeap();
+                return;
+            }
+            let cactus = this.findCactusAhead();
+            if (cactus && cactus.gap < CHICK_CACTUS_LEAP_GAP && this.isOnGround()) {
+                this.leapOver(cactus);
+                return;
+            }
             this.moveLeft();
-            if (this.canHop()) this.hop();
+            if (this.canHop() && !(cactus && cactus.gap < CHICK_NO_HOP_DISTANCE)) this.hop();
         }, 1000 / 60);
         setStoppableInterval(() => {
             if (this.isExploding) this.playOnce(this.explodeImages, () => this.hp = 0);
@@ -67,7 +83,41 @@ class Chick extends MovableObjects {
 
     // nur vom Boden aus und wenn die zufällige Pause vorbei ist
     canHop() {
-        return !this.isAboveGround() && this.speedY <= 0 && new Date().getTime() >= this.nextHopTime;
+        return this.isOnGround() && new Date().getTime() >= this.nextHopTime;
+    }
+
+    isOnGround() {
+        return !this.isAboveGround() && this.speedY <= 0;
+    }
+
+    /**
+     * @returns {{cactus: Cactus, gap: number}|null} nächster Kaktus links vom Küken
+     */
+    findCactusAhead() {
+        if (!this.world) return null;
+        return Cactus.findLeft(this.world.level.obstacles, this.positionX + this.offset.left);
+    }
+
+    /**
+     * Springt über den Kaktus und landet mit gleichem Abstand dahinter.
+     * @param {{cactus: Cactus, gap: number}} ahead - Kaktus und die Luft bis dorthin
+     */
+    leapOver(ahead) {
+        let width = this.width - this.offset.left - this.offset.right;
+        let cactusWidth = ahead.cactus.getHitboxRight() - ahead.cactus.getHitboxLeft();
+        this.isLeaping = true;
+        this.leapSpeedX = (2 * ahead.gap + cactusWidth + width) / CHICK_LEAP_FRAMES;
+        this.speedY = CHICK_LEAP_SPEED_Y;
+    }
+
+    // gelandet ist es, sobald die Schwerkraft es wieder auf den Boden gesetzt hat
+    updateLeap() {
+        if (this.isOnGround()) {
+            this.isLeaping = false;
+            this.planNextHop();
+            return;
+        }
+        this.positionX -= this.leapSpeedX;
     }
 
     // kleiner Hüpfer: das Küken läuft in der Luft weiter, Draufspringen klappt so nicht immer im gleichen Moment

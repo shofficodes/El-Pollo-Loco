@@ -9,7 +9,7 @@ const CAMERA_OFFSET_X = 100;                                    // Character ste
 const ENEMY_SPAWN_CANVAS_X = 490;                               // rechte Kante der Pause-Buttons im Canvas ((720 + 260) / 2)
 const ENEMY_SPAWN_MIN_X = CHARACTER_START_X - CAMERA_OFFSET_X + ENEMY_SPAWN_CANVAS_X;   // = 440, kein Gegner direkt vor den Füßen
 
-// --- Standardwerte, pro Level in levelN.js überschreibbar (segments, chickens, chicks, chilis, speed, platforms, platformChickens, vultures) ---
+// --- Standardwerte, pro Level in levelN.js überschreibbar (segments, chickens, chicks, chilis, speed, platforms, platformChickens, vultures, cacti) ---
 const DEFAULT_LEVEL_SEGMENTS = 6;                               // Levellänge in Hintergrund-Abschnitten
 const DEFAULT_CHICKENS_PER_SEGMENT = 3;                         // 3 Chickens pro Abschnitt
 const DEFAULT_CHICKS_PER_SEGMENT = 1.2;                         // ca. 1,2 Küken pro Abschnitt (schnell, durch Draufspringen oder Chili besiegbar)
@@ -21,6 +21,9 @@ const PLATFORM_HUNTERS_PER_LEVEL = 3;                           // so viele Hunt
 const VULTURES_PER_CHAPTER = [1, 2, 2];                        // Geier pro Level je Kapitel
 const VULTURE_SPAWN_MIN_X = 900;                                // erster Geier erst ein Stück nach dem Start
 const VULTURE_BOSS_DISTANCE = 700;                              // Abstand des Reviers zum Endboss
+const CACTI_PER_SEGMENT = [0.8, 0, 0];                         // Kakteen pro Abschnitt je Kapitel (nur die Wüste hat welche)
+const CACTUS_SPAWN_MIN_X = 600;                                 // erster Kaktus erst ein Stück nach dem Start
+const CACTUS_BOSS_DISTANCE = 700;                               // vor dem Endboss bleibt der Boden frei von Kakteen
 const PLATFORM_CHICKENS_FROM_CHAPTER = 0;                       // Kapitel ab 0: schon ab Kapitel 1 Hühner auf Plattformen
 const PLATFORM_COIN_SHARE = 0.4;                                // bis zu 40 % der Coins liegen als Belohnung auf Plattformen
 const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
@@ -87,7 +90,7 @@ function getChapterIndex(levelNumber) {
  * Fehlt chickens/chicks/chilis, wird es aus der Levellänge bzw. der Chicken-Zahl berechnet.
  * @param {Object} config - LEVELn_CONFIG
  * @param {number} chapterIndex - Kapitel ab 0 (Hühner auf Plattformen erst ab PLATFORM_CHICKENS_FROM_CHAPTER)
- * @returns {{segments: number, endX: number, chickens: number, chicks: number, chilis: number, speed: number, platforms: number, platformChickens: number, vultures: number}}
+ * @returns {{segments: number, endX: number, chickens: number, chicks: number, chilis: number, speed: number, platforms: number, platformChickens: number, vultures: number, cacti: number}}
  */
 function resolveLevelRules(config, chapterIndex = 0) {
     let segments = config.segments ?? DEFAULT_LEVEL_SEGMENTS;
@@ -103,7 +106,8 @@ function resolveLevelRules(config, chapterIndex = 0) {
         speed: config.speed ?? DEFAULT_ENEMY_SPEED,
         platforms: platforms,
         platformChickens: config.platformChickens ?? defaultPlatformChickens,
-        vultures: config.vultures ?? VULTURES_PER_CHAPTER[chapterIndex]
+        vultures: config.vultures ?? VULTURES_PER_CHAPTER[chapterIndex],
+        cacti: config.cacti ?? Math.round((CACTI_PER_SEGMENT[chapterIndex] || 0) * segments)
     };
 }
 
@@ -114,24 +118,32 @@ function createLevel(config, chapterIndex, isFinale = false) {
     let clouds = CLOUD_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let missingCoins = LEVEL_COINS - loadSavedCoins(config.id);   // bereits gesicherte Coins werden nicht neu gespawnt
     let platforms = Platform.spawnRandom(rules.platforms, ENEMY_SPAWN_MIN_X, rules.endX - PLATFORM_BOSS_DISTANCE, PLATFORM_STYLES[chapterIndex], PLATFORM_SPLIT_GAPS[chapterIndex]);
+    let cacti = Cactus.spawnRandom(rules.cacti, CACTUS_SPAWN_MIN_X, rules.endX - CACTUS_BOSS_DISTANCE);
     let coins = createCoins(missingCoins, platforms, spawnMaxX);
+    let groundEnemies = [
+        ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
+        ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed)
+    ];
+    let chilis = ThrowableObject.spawnRandom(rules.chilis, 200, spawnMaxX);
+    Cactus.moveOutOfCacti([...coins, ...groundEnemies, ...chilis], cacti);   // nichts steckt im Kaktus
+    Chicken.keepApart(groundEnemies, cacti);                                 // verschobene Hühner stehen nicht aufeinander
     let level = new Level(
         [
-            ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
-            ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
+            ...groundEnemies,
             ...HunterChicken.spawnOnPlatforms(platforms, rules.platformChickens, rules.speed),
             ...Vulture.spawnRandom(rules.vultures, VULTURE_SPAWN_MIN_X, rules.endX - VULTURE_BOSS_DISTANCE, rules.speed),
             new Endboss(rules.endX + 1, chapterIndex, isFinale)
         ],
         Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, rules.endX + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),
         createBackgroundObjects(layers, -1, rules.segments + 1),   // +1 Abschnitt, damit breite Touch-Bildschirme am Levelende keine Lücke zeigen
-        ThrowableObject.spawnRandom(rules.chilis, 200, spawnMaxX),
+        chilis,
         rules.endX,
         coins,
         LEVEL_COINS,
         config.id,
         LEVEL_START_X,
-        platforms
+        platforms,
+        cacti
     );
     level.chapterIndex = chapterIndex;
     return level;

@@ -9,9 +9,10 @@ class Level {
     coinsTotal;
     id;
     platforms;
+    obstacles;           // Kakteen (nur Wüste)
     chapterIndex = 0;    // wird von createLevel gesetzt (Sprung-Physik, Plattform-Lücken)
 
-    constructor(enemies, clouds, backgroundObjects, throwableObjects, levelEndX, coins = [], coinsTotal = 0, id = '', levelStartX = 0, platforms = []) {
+    constructor(enemies, clouds, backgroundObjects, throwableObjects, levelEndX, coins = [], coinsTotal = 0, id = '', levelStartX = 0, platforms = [], obstacles = []) {
         this.enemies = enemies;
         this.clouds = clouds;
         this.backgroundObjects = backgroundObjects;
@@ -22,5 +23,6 @@ class Level {
         this.id = id;
         this.levelStartX = levelStartX;
         this.platforms = platforms;
+        this.obstacles = obstacles;
     }
 }

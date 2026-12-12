@@ -58,8 +58,9 @@ class World {
             this.checkChiliHits();
             this.checkEggHits();
             this.checkStomps();
+            this.checkCactusHits();
             this.removeInactiveEnemies();
-            Chicken.updateQueue(this.level.enemies);
+            Chicken.updateQueue(this.level.enemies, this.level.obstacles);
             this.checkChiliRefill();
             this.checkWin();
         }, 1000 / 60);
@@ -166,6 +167,7 @@ class World {
         if (onlyBossLeft && noChiliLeft && !this.character.isDead()) {
             let amount = 1 + Math.floor(Math.random() * 3);
             this.level.throwableObjects = ThrowableObject.spawnRandom(amount, 0, this.level.levelEndX);
+            Cactus.moveOutOfCacti(this.level.throwableObjects, this.level.obstacles);
         }
     }
 
@@ -219,6 +221,13 @@ class World {
         }
     }
 
+    // Kaktus berührt: Schaden und Rückstoß, danach ist Pepe kurz geschützt (sonst träfe ihn derselbe Kaktus mehrmals)
+    checkCactusHits() {
+        if (this.isWon || this.character.isDead() || this.character.isHurt()) return;
+        let cactus = this.level.obstacles.find(c => this.character.isColliding(c));
+        if (cactus) this.hurtCharacter(CACTUS_DAMAGE, cactus);
+    }
+
     // Gegner verletzen nicht, wenn sie gerade getroffen/besiegt werden oder der Character auf sie fällt
     isHarmless(enemy) {
         return enemy.isHarmless() || enemy.canBeStompedBy(this.character);
@@ -260,7 +269,7 @@ class World {
 
     setWorld() {
         this.character.world = this;
-        this.level.enemies.filter(enemy => enemy instanceof Endboss || enemy instanceof Chicken || enemy instanceof Vulture).forEach(enemy => enemy.world = this);
+        this.level.enemies.filter(enemy => enemy instanceof Endboss || enemy instanceof Chicken || enemy instanceof Chick || enemy instanceof Vulture).forEach(enemy => enemy.world = this);
     }
 
     draw(){
@@ -271,6 +280,7 @@ class World {
         this.addObjectsToMap(this.level.backgroundObjects);
         this.addObjectsToMap(this.level.clouds);   // vor allen Figuren: Wolken verdecken weder Geier noch Endboss
         this.level.platforms.forEach(platform => platform.draw(this.ctx));   // eigenes Zeichnen: aus Kacheln zusammengesetzt
+        this.addObjectsToMap(this.level.obstacles);   // Kakteen hinter allen Figuren: Hühner springen sichtbar darüber
         this.addObjectsToMap(this.level.throwableObjects);
         this.addObjectsToMap(this.level.coins);
         if (this.masterCoin) {
