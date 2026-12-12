@@ -46,7 +46,6 @@ class HunterChicken extends Chicken {
         'assets/imgs/enemies/hunter_chicken/dead/4.png'
     ];
 
-    world;                   // wird von World.setWorld gesetzt (für Pepes Position und die Eier-Liste)
     isThrowing = false;
     hasReleasedEgg = false;
     nextThrowTime = 0;

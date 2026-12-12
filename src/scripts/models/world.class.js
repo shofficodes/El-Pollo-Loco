@@ -259,7 +259,7 @@ class World {
 
     setWorld() {
         this.character.world = this;
-        this.level.enemies.filter(enemy => enemy instanceof Endboss || enemy instanceof HunterChicken).forEach(enemy => enemy.world = this);
+        this.level.enemies.filter(enemy => enemy instanceof Endboss || enemy instanceof Chicken).forEach(enemy => enemy.world = this);
     }
 
     draw(){
@@ -276,6 +276,7 @@ class World {
         }
         this.addToMap(this.character);
         this.addObjectsToMap(this.level.enemies);
+        this.level.enemies.forEach(enemy => { if (enemy instanceof Chicken) enemy.drawAlert(this.ctx); });   // "!" vor dem Ansturm
         this.addObjectsToMap(this.thrownObjects);
         this.addObjectsToMap(this.eggs);
         this.addObjectsToMap(this.level.clouds);

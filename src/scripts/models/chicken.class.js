@@ -1,6 +1,12 @@
-const CHICKEN_PLATFORM_SINK = 3;
+const CHICKEN_PLATFORM_SINK = 3;        // wie am Boden: Füße stehen 3 px unter der Oberkante (Bodenlinie 447, Huhn endet bei 450)
 const CHICKEN_SPAWN_GAP = 160;          // Mindestabstand (linke Kante zu linker Kante) zwischen Boden-Hühnern beim Spawn
-const CHICKEN_FOLLOW_GAP = 20;          // so viel Luft lässt ein Huhn zum Vordermann, sonst wartet es kurz        // wie am Boden: Füße stehen 3 px unter der Oberkante (Bodenlinie 447, Huhn endet bei 450)
+const CHICKEN_FOLLOW_GAP = 20;          // so viel Luft lässt ein Huhn zum Vordermann, sonst wartet es kurz
+const CHICKEN_CHARGER_SHARE = 0.35;     // so viele Boden-Hühner können losstürmen
+const CHICKEN_CHARGE_TRIGGER = 300;     // Pepe ist so nah vor dem Huhn (Abstand der Hitboxen): Vorwarnung
+const CHICKEN_ALERT_TIME = 700;         // ms "!" über dem Kopf, das Huhn bleibt stehen
+const CHICKEN_CHARGE_SPEED = 5;         // px pro Frame beim Ansturm (mal Level-Tempo)
+const CHICKEN_CHARGE_DISTANCE = 360;    // so weit stürmt es (weiter als CHARGE_TRIGGER: wer stehen bleibt, wird getroffen), danach normal weiter
+const CHICKEN_CHARGE_COOLDOWN = 3500;   // ms bis zum nächsten möglichen Ansturm
 
 class Chicken extends MovableObjects {
     chickenImages = [
@@ -38,6 +44,13 @@ class Chicken extends MovableObjects {
     isExploding = false;     // Explosions-Animation läuft (nach Chili-Treffer)
     isRemoveScheduled = false;
     platform = null;         // Plattform, auf der das Huhn patrouilliert (null = läuft am Boden nach links)
+    alertImage = 'assets/imgs/enemies/chicken/alert.png';
+    canCharge = false;       // nur ein Teil der Boden-Hühner stürmt los (siehe spawnRandom)
+    chargeState = 'none';    // none | alert | charge
+    chargeStartX = 0;
+    nextChargeTime = 0;
+    speedFactor = 1;
+    world;                   // wird von World.setWorld gesetzt (Pepes Position)
     isQueued = false;        // Vordermann ist zu nah: Huhn bleibt kurz stehen (wird von World über Chicken.updateQueue gesetzt)
 
     offset = {
@@ -60,6 +73,8 @@ class Chicken extends MovableObjects {
         this.loadImages(this.hurtImages);
         this.loadImages(this.deadImages);
         this.loadImages(this.explodeImages);
+        this.loadImages([this.alertImage]);
+        this.speedFactor = speedFactor;
         this.speed = (0.15 + Math.random() * 0.5) * speedFactor;
         this.applyGravity();
         this.animate();
@@ -67,14 +82,66 @@ class Chicken extends MovableObjects {
 
     animate() {
         setStoppableInterval(() => {
-            if (this.isTakingHit || this.isDefeated()) return;
-            if (this.platform) {
+            if (this.isTakingHit || this.isDefeated()) {
+                this.stopCharge();
+            } else if (this.platform) {
                 this.patrol();
-            } else if (!this.isQueued) {
-                this.moveLeft();
+            } else {
+                this.walkOrCharge();
             }
         }, 1000 / 60);
         setStoppableInterval(() => this.updateAnimation(), 1000 / 9);
+    }
+
+    walkOrCharge() {
+        if (this.chargeState == 'none' && this.shouldStartCharge()) this.startAlert();
+        if (this.chargeState == 'charge') {
+            this.updateCharge();
+        } else if (this.chargeState == 'none' && !this.isQueued) {
+            this.moveLeft();
+        }
+    }
+
+    // Pepe steht am Boden vor dem Huhn (links) und ist nah genug
+    shouldStartCharge() {
+        if (!this.canCharge || !this.world || this.world.isWon || this.isQueued) return false;
+        let character = this.world.character;
+        if (character.isDead() || character.currentPlatform || new Date().getTime() < this.nextChargeTime) return false;
+        let distance = this.getHitboxLeft() - (character.positionX + character.width - character.offset.right);
+        return distance >= 0 && distance <= CHICKEN_CHARGE_TRIGGER;
+    }
+
+    startAlert() {
+        this.chargeState = 'alert';
+        setTimeout(() => {
+            if (this.chargeState != 'alert') return;
+            this.chargeState = 'charge';
+            this.chargeStartX = this.positionX;
+        }, CHICKEN_ALERT_TIME);
+    }
+
+    // stürmt nach links, bis die Strecke geschafft ist oder ein Huhn im Weg steht
+    updateCharge() {
+        if (this.isQueued || this.chargeStartX - this.positionX >= CHICKEN_CHARGE_DISTANCE) {
+            this.stopCharge();
+            return;
+        }
+        this.positionX -= CHICKEN_CHARGE_SPEED * this.speedFactor;
+    }
+
+    stopCharge() {
+        if (this.chargeState == 'none') return;
+        this.chargeState = 'none';
+        this.nextChargeTime = new Date().getTime() + CHICKEN_CHARGE_COOLDOWN;
+    }
+
+    /**
+     * Zeichnet während der Vorwarnung ein "!" über den Kopf (der Kopf ist links im Bild).
+     * @param {CanvasRenderingContext2D} ctx
+     */
+    drawAlert(ctx) {
+        if (this.chargeState != 'alert') return;
+        ctx.drawImage(this.imageCache[this.alertImage], this.positionX + 13, this.positionY - 22, 24, 36);
     }
 
     /**
@@ -137,8 +204,11 @@ class Chicken extends MovableObjects {
             this.playOnce(this.deadImages, () => this.scheduleRemove());
         } else if (this.isTakingHit) {
             this.playOnce(this.hurtImages, () => this.isTakingHit = false);
+        } else if (this.chargeState == 'alert') {
+            this.img = this.imageCache[this.chickenImages[0]];   // bleibt stehen
         } else {
             this.playAnimation(this.chickenImages);
+            if (this.chargeState == 'charge') this.playAnimation(this.chickenImages);   // doppelt so schnelle Schritte
         }
     }
 
@@ -202,7 +272,11 @@ class Chicken extends MovableObjects {
         let gap = Math.min(CHICKEN_SPAWN_GAP, (maxX - minX) / amount);
         let freeSpace = (maxX - minX) - (amount - 1) * gap;
         let offsets = Array.from({ length: amount }, () => Math.random() * freeSpace).sort((a, b) => a - b);
-        return offsets.map((offset, i) => new Chicken(minX + offset + i * gap, speedFactor));
+        return offsets.map((offset, i) => {
+            let chicken = new Chicken(minX + offset + i * gap, speedFactor);
+            chicken.canCharge = Math.random() < CHICKEN_CHARGER_SHARE;
+            return chicken;
+        });
     }
 
     /**
