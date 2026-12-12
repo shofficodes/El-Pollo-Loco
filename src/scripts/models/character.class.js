@@ -5,6 +5,14 @@ const CHARACTER_KNOCKBACK_SPEED_Y = 12.5;  // kleiner Hüpfer nach oben (Sprung:
 const CHARACTER_KNOCKBACK_FRICTION = 0.4;  // so viel langsamer wird der Rückstoß pro Frame (ca. 45 px, 0,25 s ohne Steuerung)
 const CHARACTER_KNOCKBACK_LOCK = 600;      // so lange (ms ab Treffer) kann Pepe nicht zurück Richtung Gegner laufen und nichts zertreten
 
+// Sprung-Physik pro Kapitel (Index = Kapitel ab 0). Sprungkraft ein Vielfaches der Schwerkraft, sonst landet Pepe neben der Bodenlinie.
+// Mond: geringe Schwerkraft, Sprung ca. 230 statt 195 px hoch und ca. 1,4 statt 1 s in der Luft
+const CHAPTER_PHYSICS = [
+    { gravity: 2.5, jumpSpeed: 30 },     // Wüste
+    { gravity: 2.5, jumpSpeed: 30 },     // Hügel
+    { gravity: 1.5, jumpSpeed: 25.5 }    // Mond
+];
+
 const CHARACTER_GROUND_Y = 350;           // positionY, wenn der Character auf dem Boden steht
 const PLATFORM_EDGE_INSET = 8;           // so weit muss die Hitbox auf der Plattform sein, sonst fällt er an der Kante herunter
 const PLATFORM_JUMP_WINDOW = 60;         // nach dem Durchspringen von unten: so weit über der Oberkante darf direkt weitergesprungen werden
@@ -102,8 +110,23 @@ class Character extends MovableObjects {
     }
 
     world;
+    jumpSpeed = 30;
     currentPlatform = null;                  // Plattform, auf der er zuletzt gelandet ist
     boostPlatform = null;                    // Plattform, von der aus er schon in der Luft weitergesprungen ist
+
+    /**
+     * Übernimmt Schwerkraft und Sprungkraft des Kapitels (siehe CHAPTER_PHYSICS).
+     * @param {number} chapterIndex - Kapitel ab 0
+     */
+    applyChapterPhysics(chapterIndex) {
+        let physics = CHAPTER_PHYSICS[chapterIndex] || CHAPTER_PHYSICS[0];
+        this.acceleration = physics.gravity;
+        this.jumpSpeed = physics.jumpSpeed;
+    }
+
+    jump() {
+        this.speedY = this.jumpSpeed;
+    }
 
     /**
      * Wie in MovableObjects, zusätzlich: fällt er von oben auf eine Plattform, bleibt er dort stehen.

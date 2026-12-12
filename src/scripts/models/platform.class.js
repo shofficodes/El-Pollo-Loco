@@ -9,7 +9,7 @@ const PLATFORM_MAX_Y = 284;                             // Pepe springt max. 195
 const PLATFORM_LINK_GAP_MIN = 140;                      // Lücke, über die Pepe von Plattform zu Plattform springen kann
 const PLATFORM_LINK_GAP_MAX = 200;
 const PLATFORM_MAX_LINKS = 2;                           // höchstens so oft pro Level direkt von Plattform zu Plattform
-const PLATFORM_SPLIT_GAP = 450;                         // alle anderen Lücken sind zu breit zum Rüberspringen: zurück auf den Boden
+const PLATFORM_SPLIT_GAPS = [450, 450, 600];            // alle anderen Lücken sind zu breit zum Rüberspringen (pro Kapitel; Mond: weitere Sprünge)
 
 class Platform extends DrawableObject {
     tiles = [];
@@ -54,21 +54,22 @@ class Platform extends DrawableObject {
 
     /**
      * Verteilt Plattformen über den Bereich. Höchstens PLATFORM_MAX_LINKS Lücken sind schmal genug zum
-     * Rüberspringen, alle anderen mindestens PLATFORM_SPLIT_GAP breit. Reicht der Platz nicht, werden
+     * Rüberspringen, alle anderen mindestens splitGap breit. Reicht der Platz nicht, werden
      * Plattformen schmaler und notfalls weniger.
      * @param {number} amount - gewünschte Anzahl Plattformen
      * @param {number} minX - frühester Start
      * @param {number} maxX - späteste rechte Kante
      * @param {string} style - Optik des Kapitels
+     * @param {number} splitGap - Mindestbreite der Lücken, über die man nicht springen kann
      * @returns {Platform[]}
      */
-    static spawnRandom(amount, minX, maxX, style) {
+    static spawnRandom(amount, minX, maxX, style, splitGap = PLATFORM_SPLIT_GAPS[0]) {
         let range = maxX - minX;
         let tiles = Array.from({ length: amount }, () => Platform.randomInt(PLATFORM_MIN_TILES, PLATFORM_MAX_TILES));
-        while (tiles.length > 0 && Platform.neededSpace(tiles) > range) {
+        while (tiles.length > 0 && Platform.neededSpace(tiles, splitGap) > range) {
             Platform.shrink(tiles);
         }
-        let gaps = Platform.createGaps(tiles.length - 1);
+        let gaps = Platform.createGaps(tiles.length - 1, splitGap);
         let slack = Platform.distribute(range - Platform.sum(tiles) * PLATFORM_TILE_SIZE - Platform.sum(gaps), gaps);
         let platforms = [];
         let x = minX + slack;
@@ -82,12 +83,13 @@ class Platform extends DrawableObject {
 
     /**
      * @param {number[]} tiles - Breiten in Kacheln
+     * @param {number} splitGap - Breite der Trennungen
      * @returns {number} Platz in px bei kleinstmöglichen Lücken
      */
-    static neededSpace(tiles) {
+    static neededSpace(tiles, splitGap) {
         let gapCount = Math.max(tiles.length - 1, 0);
         let links = Math.min(PLATFORM_MAX_LINKS, gapCount);
-        return Platform.sum(tiles) * PLATFORM_TILE_SIZE + links * PLATFORM_LINK_GAP_MIN + (gapCount - links) * PLATFORM_SPLIT_GAP;
+        return Platform.sum(tiles) * PLATFORM_TILE_SIZE + links * PLATFORM_LINK_GAP_MIN + (gapCount - links) * splitGap;
     }
 
     // breiteste Plattform eine Kachel schmaler, sind alle schon minimal: eine Plattform weniger
@@ -103,10 +105,11 @@ class Platform extends DrawableObject {
     /**
      * Mindestlücken: zufällig gewählte schmale Verbindungen, sonst breite Trennungen.
      * @param {number} count - Anzahl Lücken
+     * @param {number} splitGap - Breite der Trennungen
      * @returns {number[]} Lücken in px
      */
-    static createGaps(count) {
-        let gaps = Array(count).fill(PLATFORM_SPLIT_GAP);
+    static createGaps(count, splitGap) {
+        let gaps = Array(count).fill(splitGap);
         let indices = [...gaps.keys()].sort(() => Math.random() - 0.5).slice(0, PLATFORM_MAX_LINKS);
         indices.forEach(i => gaps[i] = PLATFORM_LINK_GAP_MIN);
         return gaps;
@@ -126,7 +129,7 @@ class Platform extends DrawableObject {
             gaps[i] += extra;
             free -= extra;
         });
-        let splits = gaps.map((gap, i) => gap >= PLATFORM_SPLIT_GAP ? i : -1).filter(i => i >= 0);
+        let splits = gaps.map((gap, i) => gap > PLATFORM_LINK_GAP_MAX ? i : -1).filter(i => i >= 0);
         let weights = [Math.random(), Math.random(), ...splits.map(() => Math.random())];   // Rand vorne, Rand hinten, Trennungen
         let total = Platform.sum(weights) || 1;
         splits.forEach((gapIndex, i) => gaps[gapIndex] += free * weights[i + 2] / total);

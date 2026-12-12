@@ -113,9 +113,9 @@ function createLevel(config, chapterIndex, isFinale = false) {
     let layers = BACKGROUND_LAYER_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let clouds = CLOUD_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let missingCoins = LEVEL_COINS - loadSavedCoins(config.id);   // bereits gesicherte Coins werden nicht neu gespawnt
-    let platforms = Platform.spawnRandom(rules.platforms, ENEMY_SPAWN_MIN_X, rules.endX - PLATFORM_BOSS_DISTANCE, PLATFORM_STYLES[chapterIndex]);
+    let platforms = Platform.spawnRandom(rules.platforms, ENEMY_SPAWN_MIN_X, rules.endX - PLATFORM_BOSS_DISTANCE, PLATFORM_STYLES[chapterIndex], PLATFORM_SPLIT_GAPS[chapterIndex]);
     let coins = createCoins(missingCoins, platforms, spawnMaxX);
-    return new Level(
+    let level = new Level(
         [
             ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
             ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
@@ -133,6 +133,8 @@ function createLevel(config, chapterIndex, isFinale = false) {
         LEVEL_START_X,
         platforms
     );
+    level.chapterIndex = chapterIndex;
+    return level;
 }
 
 /**

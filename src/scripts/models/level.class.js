@@ -9,6 +9,7 @@ class Level {
     coinsTotal;
     id;
     platforms;
+    chapterIndex = 0;    // wird von createLevel gesetzt (Sprung-Physik, Plattform-Lücken)
 
     constructor(enemies, clouds, backgroundObjects, throwableObjects, levelEndX, coins = [], coinsTotal = 0, id = '', levelStartX = 0, platforms = []) {
         this.enemies = enemies;

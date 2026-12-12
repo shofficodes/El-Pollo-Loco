@@ -28,6 +28,7 @@ class World {
         this.canvas = canvas;
         this.keyboard = keyboard;
         this.ctx = canvas.getContext('2d');
+        this.character.applyChapterPhysics(this.level.chapterIndex);
         this.draw();
         this.setWorld();
         this.restoreSavedCoins();
