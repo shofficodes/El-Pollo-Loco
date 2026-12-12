@@ -1,6 +1,9 @@
 const CHICK_MIN_SPEED = 1.38;         // Küken sind deutlich schneller als Hühner (0.15 - 0.65)
 const CHICK_SPEED_RANGE = 0.69;       // ergibt 1.38 - 2.07
 const CHICK_SQUASH_DURATION = 600;    // so lange bleibt das plattgedrückte Küken liegen (ms)
+const CHICK_HOP_SPEED = 15;           // Absprung nach oben: ca. 55 px hoch, ca. 0,5 s in der Luft
+const CHICK_HOP_MIN_DELAY = 1200;     // ms zwischen zwei Hüpfern ...
+const CHICK_HOP_RANDOM_DELAY = 2000;  // ... plus bis zu so viel Zufall, damit man den Takt nicht lernen kann
 
 class Chick extends MovableObjects {
     walkImages = [
@@ -24,6 +27,7 @@ class Chick extends MovableObjects {
     hp = 1;
     isSquashed = false;      // durch Draufspringen besiegt
     isExploding = false;     // durch Chili besiegt
+    nextHopTime = 0;
 
     // das Küken füllt nur die untere Hälfte des 128er-Bildes
     offset = {
@@ -44,18 +48,36 @@ class Chick extends MovableObjects {
         this.loadImages([this.deadImage]);
         this.loadImages(this.explodeImages);
         this.speed = (CHICK_MIN_SPEED + Math.random() * CHICK_SPEED_RANGE) * speedFactor;
+        this.planNextHop();
         this.applyGravity();
         this.animate();
     }
 
     animate() {
         setStoppableInterval(() => {
-            if (!this.isDefeated()) this.moveLeft();
+            if (this.isDefeated()) return;
+            this.moveLeft();
+            if (this.canHop()) this.hop();
         }, 1000 / 60);
         setStoppableInterval(() => {
             if (this.isExploding) this.playOnce(this.explodeImages, () => this.hp = 0);
             else if (!this.isSquashed) this.playAnimation(this.walkImages);
         }, 1000 / 15);
+    }
+
+    // nur vom Boden aus und wenn die zufällige Pause vorbei ist
+    canHop() {
+        return !this.isAboveGround() && this.speedY <= 0 && new Date().getTime() >= this.nextHopTime;
+    }
+
+    // kleiner Hüpfer: das Küken läuft in der Luft weiter, Draufspringen klappt so nicht immer im gleichen Moment
+    hop() {
+        this.speedY = CHICK_HOP_SPEED;
+        this.planNextHop();
+    }
+
+    planNextHop() {
+        this.nextHopTime = new Date().getTime() + CHICK_HOP_MIN_DELAY + Math.random() * CHICK_HOP_RANDOM_DELAY;
     }
 
     /**
