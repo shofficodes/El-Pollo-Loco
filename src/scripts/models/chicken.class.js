@@ -1,4 +1,6 @@
-const CHICKEN_PLATFORM_SINK = 3;        // wie am Boden: Füße stehen 3 px unter der Oberkante (Bodenlinie 447, Huhn endet bei 450)
+const CHICKEN_PLATFORM_SINK = 3;
+const CHICKEN_SPAWN_GAP = 160;          // Mindestabstand (linke Kante zu linker Kante) zwischen Boden-Hühnern beim Spawn
+const CHICKEN_FOLLOW_GAP = 20;          // so viel Luft lässt ein Huhn zum Vordermann, sonst wartet es kurz        // wie am Boden: Füße stehen 3 px unter der Oberkante (Bodenlinie 447, Huhn endet bei 450)
 
 class Chicken extends MovableObjects {
     chickenImages = [
@@ -36,6 +38,7 @@ class Chicken extends MovableObjects {
     isExploding = false;     // Explosions-Animation läuft (nach Chili-Treffer)
     isRemoveScheduled = false;
     platform = null;         // Plattform, auf der das Huhn patrouilliert (null = läuft am Boden nach links)
+    isQueued = false;        // Vordermann ist zu nah: Huhn bleibt kurz stehen (wird von World über Chicken.updateQueue gesetzt)
 
     offset = {
         top: 16,
@@ -67,11 +70,34 @@ class Chicken extends MovableObjects {
             if (this.isTakingHit || this.isDefeated()) return;
             if (this.platform) {
                 this.patrol();
-            } else {
+            } else if (!this.isQueued) {
                 this.moveLeft();
             }
         }, 1000 / 60);
         setStoppableInterval(() => this.updateAnimation(), 1000 / 9);
+    }
+
+    /**
+     * Boden-Hühner laufen nicht ineinander: ist der Vordermann (weiter links) zu nah, wartet das Huhn,
+     * bis wieder CHICKEN_FOLLOW_GAP Luft ist. Schnelle Hühner laufen so hinter langsamen her.
+     * @param {MovableObjects[]} enemies - alle Gegner des Levels
+     */
+    static updateQueue(enemies) {
+        let walkers = enemies
+            .filter(enemy => enemy instanceof Chicken && !enemy.platform && !enemy.isDefeated())
+            .sort((a, b) => a.positionX - b.positionX);
+        walkers.forEach((chicken, i) => {
+            let front = walkers[i - 1];
+            chicken.isQueued = !!front && chicken.getHitboxLeft() - front.getHitboxRight() < CHICKEN_FOLLOW_GAP;
+        });
+    }
+
+    getHitboxLeft() {
+        return this.positionX + this.offset.left;
+    }
+
+    getHitboxRight() {
+        return this.positionX + this.width - this.offset.right;
     }
 
     /**
@@ -163,28 +189,20 @@ class Chicken extends MovableObjects {
         setTimeout(() => this.hp = 0, 500);
     }
 
+    /**
+     * Verteilt Boden-Hühner zufällig, aber mit Mindestabstand CHICKEN_SPAWN_GAP (reicht der Platz nicht, entsprechend enger).
+     * @param {number} amount - Anzahl
+     * @param {number} minX - frühester Spawn
+     * @param {number} maxX - spätester Spawn
+     * @param {number} speedFactor - Tempo-Faktor des Levels
+     * @returns {Chicken[]}
+     */
     static spawnRandom(amount, minX, maxX, speedFactor = 1) {
-        let chickenWidth = 100;
-        let characterWidth = 100;
-        let pairDistance = chickenWidth;
-        let groupDistance = chickenWidth + characterWidth;
-        let groupSizes = Chicken.randomGroupSizes(amount);
-        let neededSpace = (amount - groupSizes.length) * pairDistance + (groupSizes.length - 1) * groupDistance;
-        let freeSpace = (maxX - minX) - neededSpace;
-        let offsets = groupSizes.map(() => Math.random() * freeSpace).sort((a, b) => a - b);
-
-        let chickens = [];
-        let x = minX;
-        let lastOffset = 0;
-        groupSizes.forEach((size, i) => {
-            x += offsets[i] - lastOffset;
-            lastOffset = offsets[i];
-            for (let j = 0; j < size; j++) {
-                chickens.push(new Chicken(x, speedFactor));
-                x += j < size - 1 ? pairDistance : groupDistance;
-            }
-        });
-        return chickens;
+        if (amount <= 0) return [];
+        let gap = Math.min(CHICKEN_SPAWN_GAP, (maxX - minX) / amount);
+        let freeSpace = (maxX - minX) - (amount - 1) * gap;
+        let offsets = Array.from({ length: amount }, () => Math.random() * freeSpace).sort((a, b) => a - b);
+        return offsets.map((offset, i) => new Chicken(minX + offset + i * gap, speedFactor));
     }
 
     /**
@@ -203,17 +221,6 @@ class Chicken extends MovableObjects {
             chicken.otherDirection = Math.random() < 0.5;
             return chicken;
         });
-    }
-
-    static randomGroupSizes(amount) {
-        let sizes = [];
-        let left = amount;
-        while (left > 0) {
-            let size = left >= 2 && Math.random() < 0.5 ? 2 : 1;
-            sizes.push(size);
-            left -= size;
-        }
-        return sizes;
     }
 
 }

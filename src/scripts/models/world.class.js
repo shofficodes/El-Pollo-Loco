@@ -58,6 +58,7 @@ class World {
             this.checkEggHits();
             this.checkStomps();
             this.removeInactiveEnemies();
+            Chicken.updateQueue(this.level.enemies);
             this.checkChiliRefill();
             this.checkWin();
         }, 1000 / 60);
