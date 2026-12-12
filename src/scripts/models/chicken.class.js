@@ -7,6 +7,11 @@ const CHICKEN_ALERT_TIME = 700;         // ms "!" über dem Kopf, das Huhn bleib
 const CHICKEN_CHARGE_SPEED = 5;         // px pro Frame beim Ansturm (mal Level-Tempo)
 const CHICKEN_CHARGE_DISTANCE = 360;    // so weit stürmt es (weiter als CHARGE_TRIGGER: wer stehen bleibt, wird getroffen), danach normal weiter
 const CHICKEN_CHARGE_COOLDOWN = 3500;   // ms bis zum nächsten möglichen Ansturm
+const CHICKEN_PATROL_SHARE = 0.3;       // so viele Boden-Hühner patrouillieren hin und her (nie dieselben wie die Stürmer)
+const CHICKEN_PATROL_RANGE = 120;       // Patrouille: so weit links und rechts vom Startpunkt
+const CHICKEN_LEAP_SPEED_Y = 25;        // ein laufendes Huhn springt über ein patrouillierendes (ca. 135 px hoch, 0,8 s)
+const CHICKEN_LEAP_SPEED_X = 6;         // px pro Frame in der Luft: ca. 290 px weit, klar über das andere Huhn hinweg
+const CHICKEN_LEAP_DISTANCE = 290;      // damit wird vor dem Sprung geprüft, ob der Landeplatz frei ist
 
 class Chicken extends MovableObjects {
     chickenImages = [
@@ -51,7 +56,12 @@ class Chicken extends MovableObjects {
     nextChargeTime = 0;
     speedFactor = 1;
     world;                   // wird von World.setWorld gesetzt (Pepes Position)
+    isPatrolling = false;    // läuft am Boden um patrolHomeX hin und her
+    patrolHomeX = 0;
+    isLeaping = false;       // springt gerade über ein patrouillierendes Huhn
     isQueued = false;        // Vordermann ist zu nah: Huhn bleibt kurz stehen (wird von World über Chicken.updateQueue gesetzt)
+    gapAhead = Infinity;     // Luft bis zum nächsten Huhn in Laufrichtung (ebenfalls von Chicken.updateQueue)
+    gapBehind = Infinity;    // Luft zum Huhn auf der anderen Seite (für die Patrouille)
 
     offset = {
         top: 16,
@@ -94,11 +104,20 @@ class Chicken extends MovableObjects {
     }
 
     walkOrCharge() {
+        if (this.isLeaping) {
+            this.updateLeap();
+            return;
+        }
+        if (this.isPatrolling) {
+            this.groundPatrol();
+            return;
+        }
         if (this.chargeState == 'none' && this.shouldStartCharge()) this.startAlert();
         if (this.chargeState == 'charge') {
             this.updateCharge();
-        } else if (this.chargeState == 'none' && !this.isQueued) {
+        } else if (this.chargeState == 'none' && this.gapAhead - this.speed >= CHICKEN_FOLLOW_GAP) {
             this.moveLeft();
+            this.gapAhead -= this.speed;
         }
     }
 
@@ -122,11 +141,13 @@ class Chicken extends MovableObjects {
 
     // stürmt nach links, bis die Strecke geschafft ist oder ein Huhn im Weg steht
     updateCharge() {
-        if (this.isQueued || this.chargeStartX - this.positionX >= CHICKEN_CHARGE_DISTANCE) {
+        let step = CHICKEN_CHARGE_SPEED * this.speedFactor;
+        if (this.gapAhead - step < CHICKEN_FOLLOW_GAP || this.chargeStartX - this.positionX >= CHICKEN_CHARGE_DISTANCE) {
             this.stopCharge();
             return;
         }
-        this.positionX -= CHICKEN_CHARGE_SPEED * this.speedFactor;
+        this.positionX -= step;
+        this.gapAhead -= step;   // bis zur nächsten Abstandsprüfung selbst mitrechnen, sonst rennt es in den Vordermann
     }
 
     stopCharge() {
@@ -145,18 +166,92 @@ class Chicken extends MovableObjects {
     }
 
     /**
-     * Boden-Hühner laufen nicht ineinander: ist der Vordermann (weiter links) zu nah, wartet das Huhn,
-     * bis wieder CHICKEN_FOLLOW_GAP Luft ist. Schnelle Hühner laufen so hinter langsamen her.
+     * Hin und her um den Startpunkt (otherDirection = true: läuft nach rechts). Ist in Laufrichtung kein Platz,
+     * dreht das Huhn um, sofern auf der anderen Seite mehr Luft ist und es dabei sein Revier nicht verlässt, sonst wartet es.
+     */
+    groundPatrol() {
+        let atLeftEdge = this.positionX <= this.patrolHomeX - CHICKEN_PATROL_RANGE;
+        let atRightEdge = this.positionX >= this.patrolHomeX + CHICKEN_PATROL_RANGE;
+        if (atLeftEdge) this.setPatrolDirection(true);
+        if (atRightEdge) this.setPatrolDirection(false);
+        let turnLeavesZone = this.otherDirection ? atLeftEdge : atRightEdge;
+        if (this.gapAhead - this.speed < CHICKEN_FOLLOW_GAP && this.gapBehind > this.gapAhead && !turnLeavesZone) {
+            this.setPatrolDirection(!this.otherDirection);
+        }
+        if (this.gapAhead - this.speed < CHICKEN_FOLLOW_GAP && this.gapAhead >= this.gapBehind) return;
+        if (this.otherDirection) {
+            this.moveRight();
+        } else {
+            this.moveLeft();
+        }
+        this.gapAhead -= this.speed;
+        this.gapBehind += this.speed;
+    }
+
+    // beim Umdrehen tauschen die beiden Abstände die Rolle
+    setPatrolDirection(walksRight) {
+        if (this.otherDirection == walksRight) return;
+        this.otherDirection = walksRight;
+        [this.gapAhead, this.gapBehind] = [this.gapBehind, this.gapAhead];
+    }
+
+    startLeap() {
+        this.isLeaping = true;
+        this.speedY = CHICKEN_LEAP_SPEED_Y;
+        this.stopCharge();
+    }
+
+    // in der Luft nach links, gelandet ist es, sobald die Schwerkraft es wieder auf den Boden gesetzt hat
+    updateLeap() {
+        if (!this.isAboveGround() && this.speedY <= 0) {
+            this.isLeaping = false;
+            return;
+        }
+        this.positionX -= CHICKEN_LEAP_SPEED_X;
+    }
+
+    /**
+     * Boden-Hühner laufen nicht ineinander: ist das nächste Huhn in Laufrichtung zu nah, wartet ein laufendes
+     * Huhn, bis wieder CHICKEN_FOLLOW_GAP Luft ist, ein patrouillierendes dreht um. Steht ein patrouillierendes
+     * Huhn im Weg, springt das laufende darüber (sonst käme es nie vorbei).
      * @param {MovableObjects[]} enemies - alle Gegner des Levels
      */
     static updateQueue(enemies) {
         let walkers = enemies
-            .filter(enemy => enemy instanceof Chicken && !enemy.platform && !enemy.isDefeated())
+            .filter(enemy => enemy instanceof Chicken && !enemy.platform && !enemy.isDefeated() && !enemy.isLeaping)
             .sort((a, b) => a.positionX - b.positionX);
         walkers.forEach((chicken, i) => {
-            let front = walkers[i - 1];
-            chicken.isQueued = !!front && chicken.getHitboxLeft() - front.getHitboxRight() < CHICKEN_FOLLOW_GAP;
+            let walksRight = chicken.isPatrolling && chicken.otherDirection;
+            let neighbor = walksRight ? walkers[i + 1] : walkers[i - 1];
+            let gapLeft = walkers[i - 1] ? chicken.getHitboxLeft() - walkers[i - 1].getHitboxRight() : Infinity;
+            let gapRight = walkers[i + 1] ? walkers[i + 1].getHitboxLeft() - chicken.getHitboxRight() : Infinity;
+            let gap = walksRight ? gapRight : gapLeft;
+            chicken.gapAhead = gap;
+            chicken.gapBehind = walksRight ? gapLeft : gapRight;
+            chicken.isQueued = gap < CHICKEN_FOLLOW_GAP;
+            if (chicken.isQueued && !chicken.isPatrolling && neighbor.isPatrolling && !chicken.isTakingHit && chicken.canLandBehind(neighbor, walkers)) {
+                chicken.startLeap();
+            }
         });
+    }
+
+    /**
+     * Prüft, ob links hinter dem patrouillierenden Huhn genug Platz zum Landen ist.
+     * @param {Chicken} patroller - das Huhn, über das gesprungen wird
+     * @param {Chicken[]} walkers - alle Boden-Hühner
+     * @returns {boolean}
+     */
+    canLandBehind(patroller, walkers) {
+        let landLeft = this.getHitboxLeft() - CHICKEN_LEAP_DISTANCE;
+        let landRight = this.getHitboxRight() - CHICKEN_LEAP_DISTANCE;
+        return walkers.every(other => other == this || other == patroller ||
+            other.getHitboxRight() + CHICKEN_FOLLOW_GAP < landLeft || other.getHitboxLeft() > landRight + CHICKEN_FOLLOW_GAP);
+    }
+
+    startPatrol() {
+        this.isPatrolling = true;
+        this.patrolHomeX = this.positionX;
+        this.otherDirection = Math.random() < 0.5;
     }
 
     getHitboxLeft() {
@@ -274,7 +369,9 @@ class Chicken extends MovableObjects {
         let offsets = Array.from({ length: amount }, () => Math.random() * freeSpace).sort((a, b) => a - b);
         return offsets.map((offset, i) => {
             let chicken = new Chicken(minX + offset + i * gap, speedFactor);
-            chicken.canCharge = Math.random() < CHICKEN_CHARGER_SHARE;
+            let role = Math.random();
+            chicken.canCharge = role < CHICKEN_CHARGER_SHARE;
+            if (!chicken.canCharge && role < CHICKEN_CHARGER_SHARE + CHICKEN_PATROL_SHARE) chicken.startPatrol();
             return chicken;
         });
     }
