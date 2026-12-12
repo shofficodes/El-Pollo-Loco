@@ -9,7 +9,7 @@ const CAMERA_OFFSET_X = 100;                                    // Character ste
 const ENEMY_SPAWN_CANVAS_X = 490;                               // rechte Kante der Pause-Buttons im Canvas ((720 + 260) / 2)
 const ENEMY_SPAWN_MIN_X = CHARACTER_START_X - CAMERA_OFFSET_X + ENEMY_SPAWN_CANVAS_X;   // = 440, kein Gegner direkt vor den Füßen
 
-// --- Standardwerte, pro Level in levelN.js überschreibbar (segments, chickens, chicks, chilis, speed, platforms) ---
+// --- Standardwerte, pro Level in levelN.js überschreibbar (segments, chickens, chicks, chilis, speed, platforms, platformChickens) ---
 const DEFAULT_LEVEL_SEGMENTS = 6;                               // Levellänge in Hintergrund-Abschnitten
 const DEFAULT_CHICKENS_PER_SEGMENT = 3;                         // 3 Chickens pro Abschnitt
 const DEFAULT_CHICKS_PER_SEGMENT = 1.2;                         // ca. 1,2 Küken pro Abschnitt (schnell, durch Draufspringen oder Chili besiegbar)
@@ -17,6 +17,8 @@ const DEFAULT_CHILIS_PER_CHICKEN = 4 / 3;                       // Boden-Chilis:
 const DEFAULT_ENEMY_SPEED = 1;                                  // Faktor auf das Grundtempo von Chickens und Küken
 const DEFAULT_PLATFORMS_PER_SEGMENT = 1;                        // Plattformen (zweite Ebene) pro Abschnitt
 const PLATFORM_BOSS_DISTANCE = 400;                             // vor dem Endboss bleibt der Boden frei von Plattformen
+const PLATFORM_CHICKEN_SHARE = 0.5;                             // auf jeder zweiten Plattform patrouilliert ein Huhn
+const PLATFORM_CHICKENS_FROM_CHAPTER = 0;                       // Kapitel ab 0: schon ab Kapitel 1 Hühner auf Plattformen
 const PLATFORM_COIN_SHARE = 0.4;                                // bis zu 40 % der Coins liegen als Belohnung auf Plattformen
 const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
 const LEVEL_COINS = 10;                                         // Coins im ganzen Level
@@ -81,11 +83,14 @@ function getChapterIndex(levelNumber) {
  * Füllt die Level-Regeln aus levelN.js mit den Standardwerten auf.
  * Fehlt chickens/chicks/chilis, wird es aus der Levellänge bzw. der Chicken-Zahl berechnet.
  * @param {Object} config - LEVELn_CONFIG
- * @returns {{segments: number, endX: number, chickens: number, chicks: number, chilis: number, speed: number, platforms: number}}
+ * @param {number} chapterIndex - Kapitel ab 0 (Hühner auf Plattformen erst ab PLATFORM_CHICKENS_FROM_CHAPTER)
+ * @returns {{segments: number, endX: number, chickens: number, chicks: number, chilis: number, speed: number, platforms: number, platformChickens: number}}
  */
-function resolveLevelRules(config) {
+function resolveLevelRules(config, chapterIndex = 0) {
     let segments = config.segments ?? DEFAULT_LEVEL_SEGMENTS;
     let chickens = config.chickens ?? DEFAULT_CHICKENS_PER_SEGMENT * segments;
+    let platforms = config.platforms ?? DEFAULT_PLATFORMS_PER_SEGMENT * segments;
+    let defaultPlatformChickens = chapterIndex >= PLATFORM_CHICKENS_FROM_CHAPTER ? Math.floor(platforms * PLATFORM_CHICKEN_SHARE) : 0;
     return {
         segments: segments,
         endX: BACKGROUND_WIDTH * segments,                      // so weit kann der Character laufen, dahinter wartet der Endboss
@@ -93,12 +98,13 @@ function resolveLevelRules(config) {
         chicks: config.chicks ?? Math.round(DEFAULT_CHICKS_PER_SEGMENT * segments),
         chilis: config.chilis ?? Math.ceil(chickens * DEFAULT_CHILIS_PER_CHICKEN),
         speed: config.speed ?? DEFAULT_ENEMY_SPEED,
-        platforms: config.platforms ?? DEFAULT_PLATFORMS_PER_SEGMENT * segments
+        platforms: platforms,
+        platformChickens: config.platformChickens ?? defaultPlatformChickens
     };
 }
 
 function createLevel(config, chapterIndex, isFinale = false) {
-    let rules = resolveLevelRules(config);
+    let rules = resolveLevelRules(config, chapterIndex);
     let spawnMaxX = rules.endX - 19;
     let layers = BACKGROUND_LAYER_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let clouds = CLOUD_FILES.map(file => `${config.backgroundFolder}/${file}`);
@@ -109,6 +115,7 @@ function createLevel(config, chapterIndex, isFinale = false) {
         [
             ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
             ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
+            ...Chicken.spawnOnPlatforms(platforms, rules.platformChickens, rules.speed),
             new Endboss(rules.endX + 1, chapterIndex, isFinale)
         ],
         Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, rules.endX + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),

@@ -1,3 +1,5 @@
+const CHICKEN_PLATFORM_SINK = 3;        // wie am Boden: Füße stehen 3 px unter der Oberkante (Bodenlinie 447, Huhn endet bei 450)
+
 class Chicken extends MovableObjects {
     chickenImages = [
         'assets/imgs/enemies/chicken/chicken_normal/1.png',
@@ -33,6 +35,7 @@ class Chicken extends MovableObjects {
     isDying = false;         // Death-Animation läuft (nach 2. Sprung)
     isExploding = false;     // Explosions-Animation läuft (nach Chili-Treffer)
     isRemoveScheduled = false;
+    platform = null;         // Plattform, auf der das Huhn patrouilliert (null = läuft am Boden nach links)
 
     offset = {
         top: 16,
@@ -61,9 +64,44 @@ class Chicken extends MovableObjects {
 
     animate() {
         setStoppableInterval(() => {
-            if (!this.isTakingHit && !this.isDefeated()) this.moveLeft();
+            if (this.isTakingHit || this.isDefeated()) return;
+            if (this.platform) {
+                this.patrol();
+            } else {
+                this.moveLeft();
+            }
         }, 1000 / 60);
         setStoppableInterval(() => this.updateAnimation(), 1000 / 9);
+    }
+
+    /**
+     * Setzt das Huhn auf eine Plattform: dort läuft es hin und her und dreht an der Kante um.
+     * @param {Platform} platform
+     * @param {number} x - Startposition auf der Plattform
+     */
+    placeOnPlatform(platform, x) {
+        this.platform = platform;
+        this.positionX = x;
+        this.positionY = platform.positionY - this.height + CHICKEN_PLATFORM_SINK;
+        this.speedY = 0;
+    }
+
+    // auf einer Plattform wirkt keine Schwerkraft
+    isAboveGround() {
+        return this.platform ? false : super.isAboveGround();
+    }
+
+    // otherDirection = true: läuft nach rechts (Bild gespiegelt)
+    patrol() {
+        let left = this.positionX + this.offset.left;
+        let right = this.positionX + this.width - this.offset.right;
+        if (left <= this.platform.positionX) this.otherDirection = true;
+        if (right >= this.platform.positionX + this.platform.width) this.otherDirection = false;
+        if (this.otherDirection) {
+            this.moveRight();
+        } else {
+            this.moveLeft();
+        }
     }
 
     updateAnimation() {
@@ -147,6 +185,24 @@ class Chicken extends MovableObjects {
             }
         });
         return chickens;
+    }
+
+    /**
+     * Je ein Huhn auf zufällig gewählten Plattformen, an zufälliger Stelle.
+     * @param {Platform[]} platforms
+     * @param {number} amount - höchstens so viele (eins pro Plattform)
+     * @param {number} speedFactor - Tempo-Faktor des Levels
+     * @returns {Chicken[]}
+     */
+    static spawnOnPlatforms(platforms, amount, speedFactor = 1) {
+        let chosen = [...platforms].sort(() => Math.random() - 0.5).slice(0, amount);
+        return chosen.map(platform => {
+            let chicken = new Chicken(0, speedFactor);
+            let x = platform.positionX + Math.random() * Math.max(platform.width - chicken.width, 0);
+            chicken.placeOnPlatform(platform, x);
+            chicken.otherDirection = Math.random() < 0.5;
+            return chicken;
+        });
     }
 
     static randomGroupSizes(amount) {
