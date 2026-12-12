@@ -6,7 +6,10 @@ const PLATFORM_MIN_TILES = 3;                           // kürzeste Plattform: 
 const PLATFORM_MAX_TILES = 5;
 const PLATFORM_MIN_Y = 264;                             // Oberkante 163 - 183 px über dem Boden (Füße bei y 447),
 const PLATFORM_MAX_Y = 284;                             // Pepe springt max. 195 px hoch: höher ist nicht mehr erreichbar
-const PLATFORM_MIN_GAP = 250;                           // freier Boden zwischen zwei Plattformen
+const PLATFORM_LINK_GAP_MIN = 140;                      // Lücke, über die Pepe von Plattform zu Plattform springen kann
+const PLATFORM_LINK_GAP_MAX = 200;
+const PLATFORM_MAX_LINKS = 2;                           // höchstens so oft pro Level direkt von Plattform zu Plattform
+const PLATFORM_SPLIT_GAP = 450;                         // alle anderen Lücken sind zu breit zum Rüberspringen: zurück auf den Boden
 
 class Platform extends DrawableObject {
     tiles = [];
@@ -50,26 +53,88 @@ class Platform extends DrawableObject {
     }
 
     /**
-     * Verteilt Plattformen gleichmäßig über den Bereich: jede bekommt einen eigenen Abschnitt
-     * und darin eine zufällige Position, Breite und Höhe.
-     * @param {number} amount - Anzahl Plattformen
+     * Verteilt Plattformen über den Bereich. Höchstens PLATFORM_MAX_LINKS Lücken sind schmal genug zum
+     * Rüberspringen, alle anderen mindestens PLATFORM_SPLIT_GAP breit. Reicht der Platz nicht, werden
+     * Plattformen schmaler und notfalls weniger.
+     * @param {number} amount - gewünschte Anzahl Plattformen
      * @param {number} minX - frühester Start
      * @param {number} maxX - späteste rechte Kante
      * @param {string} style - Optik des Kapitels
      * @returns {Platform[]}
      */
     static spawnRandom(amount, minX, maxX, style) {
+        let range = maxX - minX;
+        let tiles = Array.from({ length: amount }, () => Platform.randomInt(PLATFORM_MIN_TILES, PLATFORM_MAX_TILES));
+        while (tiles.length > 0 && Platform.neededSpace(tiles) > range) {
+            Platform.shrink(tiles);
+        }
+        let gaps = Platform.createGaps(tiles.length - 1);
+        let slack = Platform.distribute(range - Platform.sum(tiles) * PLATFORM_TILE_SIZE - Platform.sum(gaps), gaps);
         let platforms = [];
-        let slotWidth = (maxX - minX) / Math.max(amount, 1);
-        for (let i = 0; i < amount; i++) {
-            let tileCount = Platform.randomInt(PLATFORM_MIN_TILES, PLATFORM_MAX_TILES);
-            let width = tileCount * PLATFORM_TILE_SIZE;
-            let freeSpace = Math.max(slotWidth - width - PLATFORM_MIN_GAP, 0);
-            let x = minX + i * slotWidth + Math.random() * freeSpace;
+        let x = minX + slack;
+        tiles.forEach((tileCount, i) => {
             let y = Platform.randomInt(PLATFORM_MIN_Y / 4, PLATFORM_MAX_Y / 4) * 4;   // im 4-px-Raster
             platforms.push(new Platform(Math.round(x), y, tileCount, style));
-        }
+            x += tileCount * PLATFORM_TILE_SIZE + (gaps[i] || 0);
+        });
         return platforms;
+    }
+
+    /**
+     * @param {number[]} tiles - Breiten in Kacheln
+     * @returns {number} Platz in px bei kleinstmöglichen Lücken
+     */
+    static neededSpace(tiles) {
+        let gapCount = Math.max(tiles.length - 1, 0);
+        let links = Math.min(PLATFORM_MAX_LINKS, gapCount);
+        return Platform.sum(tiles) * PLATFORM_TILE_SIZE + links * PLATFORM_LINK_GAP_MIN + (gapCount - links) * PLATFORM_SPLIT_GAP;
+    }
+
+    // breiteste Plattform eine Kachel schmaler, sind alle schon minimal: eine Plattform weniger
+    static shrink(tiles) {
+        let widest = tiles.indexOf(Math.max(...tiles));
+        if (tiles[widest] > PLATFORM_MIN_TILES) {
+            tiles[widest]--;
+        } else {
+            tiles.pop();
+        }
+    }
+
+    /**
+     * Mindestlücken: zufällig gewählte schmale Verbindungen, sonst breite Trennungen.
+     * @param {number} count - Anzahl Lücken
+     * @returns {number[]} Lücken in px
+     */
+    static createGaps(count) {
+        let gaps = Array(count).fill(PLATFORM_SPLIT_GAP);
+        let indices = [...gaps.keys()].sort(() => Math.random() - 0.5).slice(0, PLATFORM_MAX_LINKS);
+        indices.forEach(i => gaps[i] = PLATFORM_LINK_GAP_MIN);
+        return gaps;
+    }
+
+    /**
+     * Verteilt den freien Platz zufällig: Verbindungen höchstens bis PLATFORM_LINK_GAP_MAX, der Rest geht
+     * an die breiten Lücken und an den Rand vor der ersten Plattform.
+     * @param {number} free - freier Platz in px
+     * @param {number[]} gaps - Lücken, werden verändert
+     * @returns {number} Abstand vor der ersten Plattform
+     */
+    static distribute(free, gaps) {
+        gaps.forEach((gap, i) => {
+            if (gap !== PLATFORM_LINK_GAP_MIN) return;
+            let extra = Math.min(free, Math.random() * (PLATFORM_LINK_GAP_MAX - PLATFORM_LINK_GAP_MIN));
+            gaps[i] += extra;
+            free -= extra;
+        });
+        let splits = gaps.map((gap, i) => gap >= PLATFORM_SPLIT_GAP ? i : -1).filter(i => i >= 0);
+        let weights = [Math.random(), Math.random(), ...splits.map(() => Math.random())];   // Rand vorne, Rand hinten, Trennungen
+        let total = Platform.sum(weights) || 1;
+        splits.forEach((gapIndex, i) => gaps[gapIndex] += free * weights[i + 2] / total);
+        return free * weights[0] / total;
+    }
+
+    static sum(values) {
+        return values.reduce((a, b) => a + b, 0);
     }
 
     static randomInt(min, max) {
