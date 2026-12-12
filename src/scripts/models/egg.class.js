@@ -2,6 +2,8 @@ const EGG_SPEED_Y = 9;        // Startgeschwindigkeit nach oben
 const EGG_GRAVITY = 0.6;      // so stark wird das Ei pro Frame nach unten gezogen
 const EGG_MIN_SPEED_X = 3;    // Grenzen der Wurfweite, damit Eier weder zu schwach noch zu weit fliegen
 const EGG_MAX_SPEED_X = 9;
+const EGG_DEFAULT_SIZE = 56;  // Endboss-Ei; kleinere Werfer (HunterChicken) übergeben eine eigene Größe
+const EGG_GROUND_BOTTOM = 450; // Unterkante eines Eis am Boden (wie bei den Chilis)
 
 class Egg extends MovableObjects {
     width = 56;
@@ -44,11 +46,13 @@ class Egg extends MovableObjects {
      * @param {number} y - Startposition (oben)
      * @param {number} targetX - hier soll das Ei landen (Mitte des Characters beim Wurf)
      * @param {number} damage - Schaden bei einem Treffer (steigt pro Kapitel, siehe ENDBOSS_CHAPTER_SETTINGS)
+     * @param {number} size - Breite und Höhe in px (Hitbox und Platsch wachsen mit)
      */
-    constructor(x, y, targetX, damage) {
+    constructor(x, y, targetX, damage, size = EGG_DEFAULT_SIZE) {
         super().loadImage('assets/imgs/enemies/endboss/egg/rotation/1.png');
         this.loadImages(this.rotationImages);
         this.loadImages(this.splashImages);
+        this.setSize(size);
         this.positionX = x;
         this.positionY = y;
         this.damage = damage;
@@ -56,6 +60,24 @@ class Egg extends MovableObjects {
         this.speedX = this.aimAt(targetX);
         this.flightIntervalId = setStoppableInterval(() => this.updateFlight(), 1000 / 60);
         this.animationIntervalId = setStoppableInterval(() => this.updateAnimation(), 1000 / 15);
+    }
+
+    /**
+     * Passt Bild, Hitbox, Platsch und Landehöhe an die Größe an.
+     * @param {number} size - Breite und Höhe in px
+     */
+    setSize(size) {
+        let scale = size / EGG_DEFAULT_SIZE;
+        this.width = size;
+        this.height = size;
+        this.splashSize = size * 2;
+        this.groundY = EGG_GROUND_BOTTOM - size;
+        this.offset = {
+            top: 12 * scale,
+            left: 12 * scale,
+            right: 12 * scale,
+            bottom: 8 * scale
+        };
     }
 
     /**

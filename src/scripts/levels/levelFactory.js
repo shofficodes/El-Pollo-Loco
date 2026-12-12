@@ -17,7 +17,7 @@ const DEFAULT_CHILIS_PER_CHICKEN = 4 / 3;                       // Boden-Chilis:
 const DEFAULT_ENEMY_SPEED = 1;                                  // Faktor auf das Grundtempo von Chickens und Küken
 const DEFAULT_PLATFORMS_PER_SEGMENT = 1;                        // Plattformen (zweite Ebene) pro Abschnitt
 const PLATFORM_BOSS_DISTANCE = 400;                             // vor dem Endboss bleibt der Boden frei von Plattformen
-const PLATFORM_CHICKEN_SHARE = 0.5;                             // auf jeder zweiten Plattform patrouilliert ein Huhn
+const PLATFORM_HUNTERS_PER_LEVEL = 3;                           // so viele HunterChickens patrouillieren pro Level auf Plattformen (höchstens 1 pro Plattform)
 const PLATFORM_CHICKENS_FROM_CHAPTER = 0;                       // Kapitel ab 0: schon ab Kapitel 1 Hühner auf Plattformen
 const PLATFORM_COIN_SHARE = 0.4;                                // bis zu 40 % der Coins liegen als Belohnung auf Plattformen
 const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
@@ -90,7 +90,7 @@ function resolveLevelRules(config, chapterIndex = 0) {
     let segments = config.segments ?? DEFAULT_LEVEL_SEGMENTS;
     let chickens = config.chickens ?? DEFAULT_CHICKENS_PER_SEGMENT * segments;
     let platforms = config.platforms ?? DEFAULT_PLATFORMS_PER_SEGMENT * segments;
-    let defaultPlatformChickens = chapterIndex >= PLATFORM_CHICKENS_FROM_CHAPTER ? Math.floor(platforms * PLATFORM_CHICKEN_SHARE) : 0;
+    let defaultPlatformChickens = chapterIndex >= PLATFORM_CHICKENS_FROM_CHAPTER ? Math.min(PLATFORM_HUNTERS_PER_LEVEL, platforms) : 0;
     return {
         segments: segments,
         endX: BACKGROUND_WIDTH * segments,                      // so weit kann der Character laufen, dahinter wartet der Endboss
@@ -115,7 +115,7 @@ function createLevel(config, chapterIndex, isFinale = false) {
         [
             ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
             ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
-            ...Chicken.spawnOnPlatforms(platforms, rules.platformChickens, rules.speed),
+            ...HunterChicken.spawnOnPlatforms(platforms, rules.platformChickens, rules.speed),
             new Endboss(rules.endX + 1, chapterIndex, isFinale)
         ],
         Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, rules.endX + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),

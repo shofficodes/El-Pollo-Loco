@@ -16,7 +16,7 @@ class World {
     endbossBar = new EndbossStatusBar();
     coinCounter = new CoinCounter(this.level.coinsTotal);
     thrownObjects = [];
-    eggs = [];             // vom Endboss geworfene Eier
+    eggs = [];             // vom Endboss und von HunterChickens geworfene Eier
     damageFactor = DIFFICULTY_DAMAGE_FACTORS[loadSettings().difficulty];
     throwKeyWasPressed = false;
     isWon = false;
@@ -258,7 +258,7 @@ class World {
 
     setWorld() {
         this.character.world = this;
-        this.level.enemies.filter(enemy => enemy instanceof Endboss).forEach(endboss => endboss.world = this);
+        this.level.enemies.filter(enemy => enemy instanceof Endboss || enemy instanceof HunterChicken).forEach(enemy => enemy.world = this);
     }
 
     draw(){

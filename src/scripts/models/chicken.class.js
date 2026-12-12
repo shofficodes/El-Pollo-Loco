@@ -192,12 +192,12 @@ class Chicken extends MovableObjects {
      * @param {Platform[]} platforms
      * @param {number} amount - höchstens so viele (eins pro Plattform)
      * @param {number} speedFactor - Tempo-Faktor des Levels
-     * @returns {Chicken[]}
+     * @returns {Chicken[]} Instanzen der aufrufenden Klasse (z. B. HunterChicken.spawnOnPlatforms)
      */
     static spawnOnPlatforms(platforms, amount, speedFactor = 1) {
         let chosen = [...platforms].sort(() => Math.random() - 0.5).slice(0, amount);
         return chosen.map(platform => {
-            let chicken = new Chicken(0, speedFactor);
+            let chicken = new this(0, speedFactor);
             let x = platform.positionX + Math.random() * Math.max(platform.width - chicken.width, 0);
             chicken.placeOnPlatform(platform, x);
             chicken.otherDirection = Math.random() < 0.5;
