@@ -9,7 +9,7 @@ const CAMERA_OFFSET_X = 100;                                    // Character ste
 const ENEMY_SPAWN_CANVAS_X = 490;                               // rechte Kante der Pause-Buttons im Canvas ((720 + 260) / 2)
 const ENEMY_SPAWN_MIN_X = CHARACTER_START_X - CAMERA_OFFSET_X + ENEMY_SPAWN_CANVAS_X;   // = 440, kein Gegner direkt vor den Füßen
 
-// --- Standardwerte, pro Level in levelN.js überschreibbar (segments, chickens, chicks, chilis, speed, platforms, platformChickens) ---
+// --- Standardwerte, pro Level in levelN.js überschreibbar (segments, chickens, chicks, chilis, speed, platforms, platformChickens, vultures) ---
 const DEFAULT_LEVEL_SEGMENTS = 6;                               // Levellänge in Hintergrund-Abschnitten
 const DEFAULT_CHICKENS_PER_SEGMENT = 3;                         // 3 Chickens pro Abschnitt
 const DEFAULT_CHICKS_PER_SEGMENT = 1.2;                         // ca. 1,2 Küken pro Abschnitt (schnell, durch Draufspringen oder Chili besiegbar)
@@ -18,6 +18,9 @@ const DEFAULT_ENEMY_SPEED = 1;                                  // Faktor auf da
 const DEFAULT_PLATFORMS_PER_SEGMENT = 1;                        // Plattformen (zweite Ebene) pro Abschnitt
 const PLATFORM_BOSS_DISTANCE = 400;                             // vor dem Endboss bleibt der Boden frei von Plattformen
 const PLATFORM_HUNTERS_PER_LEVEL = 3;                           // so viele HunterChickens patrouillieren pro Level auf Plattformen (höchstens 1 pro Plattform)
+const VULTURES_PER_CHAPTER = [1, 2, 2];                        // Geier pro Level je Kapitel
+const VULTURE_SPAWN_MIN_X = 900;                                // erster Geier erst ein Stück nach dem Start
+const VULTURE_BOSS_DISTANCE = 700;                              // Abstand des Reviers zum Endboss
 const PLATFORM_CHICKENS_FROM_CHAPTER = 0;                       // Kapitel ab 0: schon ab Kapitel 1 Hühner auf Plattformen
 const PLATFORM_COIN_SHARE = 0.4;                                // bis zu 40 % der Coins liegen als Belohnung auf Plattformen
 const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
@@ -84,7 +87,7 @@ function getChapterIndex(levelNumber) {
  * Fehlt chickens/chicks/chilis, wird es aus der Levellänge bzw. der Chicken-Zahl berechnet.
  * @param {Object} config - LEVELn_CONFIG
  * @param {number} chapterIndex - Kapitel ab 0 (Hühner auf Plattformen erst ab PLATFORM_CHICKENS_FROM_CHAPTER)
- * @returns {{segments: number, endX: number, chickens: number, chicks: number, chilis: number, speed: number, platforms: number, platformChickens: number}}
+ * @returns {{segments: number, endX: number, chickens: number, chicks: number, chilis: number, speed: number, platforms: number, platformChickens: number, vultures: number}}
  */
 function resolveLevelRules(config, chapterIndex = 0) {
     let segments = config.segments ?? DEFAULT_LEVEL_SEGMENTS;
@@ -99,7 +102,8 @@ function resolveLevelRules(config, chapterIndex = 0) {
         chilis: config.chilis ?? Math.ceil(chickens * DEFAULT_CHILIS_PER_CHICKEN),
         speed: config.speed ?? DEFAULT_ENEMY_SPEED,
         platforms: platforms,
-        platformChickens: config.platformChickens ?? defaultPlatformChickens
+        platformChickens: config.platformChickens ?? defaultPlatformChickens,
+        vultures: config.vultures ?? VULTURES_PER_CHAPTER[chapterIndex]
     };
 }
 
@@ -116,6 +120,7 @@ function createLevel(config, chapterIndex, isFinale = false) {
             ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
             ...Chick.spawnRandom(rules.chicks, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
             ...HunterChicken.spawnOnPlatforms(platforms, rules.platformChickens, rules.speed),
+            ...Vulture.spawnRandom(rules.vultures, VULTURE_SPAWN_MIN_X, rules.endX - VULTURE_BOSS_DISTANCE, rules.speed),
             new Endboss(rules.endX + 1, chapterIndex, isFinale)
         ],
         Clouds.spawnRandom(clouds, -BACKGROUND_WIDTH, rules.endX + BACKGROUND_WIDTH, LEVEL_CLOUDS_PER_SCREEN),

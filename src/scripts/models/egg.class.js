@@ -47,8 +47,9 @@ class Egg extends MovableObjects {
      * @param {number} targetX - hier soll das Ei landen (Mitte des Characters beim Wurf)
      * @param {number} damage - Schaden bei einem Treffer (steigt pro Kapitel, siehe ENDBOSS_CHAPTER_SETTINGS)
      * @param {number} size - Breite und Höhe in px (Hitbox und Platsch wachsen mit)
+     * @param {number} speedY - Startgeschwindigkeit nach oben (0 = fallen lassen, z. B. vom Geier)
      */
-    constructor(x, y, targetX, damage, size = EGG_DEFAULT_SIZE) {
+    constructor(x, y, targetX, damage, size = EGG_DEFAULT_SIZE, speedY = EGG_SPEED_Y) {
         super().loadImage('assets/imgs/enemies/endboss/egg/rotation/1.png');
         this.loadImages(this.rotationImages);
         this.loadImages(this.splashImages);
@@ -56,7 +57,7 @@ class Egg extends MovableObjects {
         this.positionX = x;
         this.positionY = y;
         this.damage = damage;
-        this.speedY = EGG_SPEED_Y;
+        this.speedY = speedY;
         this.speedX = this.aimAt(targetX);
         this.flightIntervalId = setStoppableInterval(() => this.updateFlight(), 1000 / 60);
         this.animationIntervalId = setStoppableInterval(() => this.updateAnimation(), 1000 / 15);
@@ -87,9 +88,10 @@ class Egg extends MovableObjects {
      */
     aimAt(targetX) {
         let fallHeight = this.groundY - this.positionY;
-        let frames = (EGG_SPEED_Y + Math.sqrt(EGG_SPEED_Y ** 2 + 2 * EGG_GRAVITY * fallHeight)) / EGG_GRAVITY;
+        let frames = (this.speedY + Math.sqrt(this.speedY ** 2 + 2 * EGG_GRAVITY * fallHeight)) / EGG_GRAVITY;
         let distance = targetX - (this.positionX + this.width / 2);
-        let speed = Math.min(EGG_MAX_SPEED_X, Math.max(EGG_MIN_SPEED_X, Math.abs(distance) / frames));
+        let minSpeed = this.speedY > 0 ? EGG_MIN_SPEED_X : 0;   // fallen gelassene Eier dürfen auch senkrecht fallen
+        let speed = Math.min(EGG_MAX_SPEED_X, Math.max(minSpeed, Math.abs(distance) / frames));
         return Math.sign(distance) * speed;
     }
 

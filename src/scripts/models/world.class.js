@@ -16,7 +16,7 @@ class World {
     endbossBar = new EndbossStatusBar();
     coinCounter = new CoinCounter(this.level.coinsTotal);
     thrownObjects = [];
-    eggs = [];             // vom Endboss und von HunterChickens geworfene Eier
+    eggs = [];             // Eier von Endboss, HunterChickens und Geiern
     damageFactor = DIFFICULTY_DAMAGE_FACTORS[loadSettings().difficulty];
     throwKeyWasPressed = false;
     isWon = false;
@@ -259,7 +259,7 @@ class World {
 
     setWorld() {
         this.character.world = this;
-        this.level.enemies.filter(enemy => enemy instanceof Endboss || enemy instanceof Chicken).forEach(enemy => enemy.world = this);
+        this.level.enemies.filter(enemy => enemy instanceof Endboss || enemy instanceof Chicken || enemy instanceof Vulture).forEach(enemy => enemy.world = this);
     }
 
     draw(){
@@ -268,6 +268,7 @@ class World {
         this.ctx.translate(this.camera_x, 0);
 
         this.addObjectsToMap(this.level.backgroundObjects);
+        this.addObjectsToMap(this.level.clouds);   // vor allen Figuren: Wolken verdecken weder Geier noch Endboss
         this.level.platforms.forEach(platform => platform.draw(this.ctx));   // eigenes Zeichnen: aus Kacheln zusammengesetzt
         this.addObjectsToMap(this.level.throwableObjects);
         this.addObjectsToMap(this.level.coins);
@@ -279,7 +280,6 @@ class World {
         this.level.enemies.forEach(enemy => { if (enemy instanceof Chicken) enemy.drawAlert(this.ctx); });   // "!" vor dem Ansturm
         this.addObjectsToMap(this.thrownObjects);
         this.addObjectsToMap(this.eggs);
-        this.addObjectsToMap(this.level.clouds);
 
         this.ctx.translate(-this.camera_x, 0);
         if (!this.statusBar.isHiddenByBlink()) {
