@@ -5,6 +5,10 @@ const CHARACTER_KNOCKBACK_SPEED_Y = 12.5;  // kleiner Hüpfer nach oben (Sprung:
 const CHARACTER_KNOCKBACK_FRICTION = 0.4;  // so viel langsamer wird der Rückstoß pro Frame (ca. 45 px, 0,25 s ohne Steuerung)
 const CHARACTER_KNOCKBACK_LOCK = 600;      // so lange (ms ab Treffer) kann Pepe nicht zurück Richtung Gegner laufen und nichts zertreten
 
+const CHARACTER_GROUND_Y = 350;           // positionY, wenn der Character auf dem Boden steht
+const PLATFORM_EDGE_INSET = 8;           // so weit muss die Hitbox auf der Plattform sein, sonst fällt er an der Kante herunter
+const PLATFORM_JUMP_WINDOW = 60;         // nach dem Durchspringen von unten: so weit über der Oberkante darf direkt weitergesprungen werden
+
 class Character extends MovableObjects {
     characterImgs = [
         'assets/imgs/character/walk/walk_1.png',
@@ -98,6 +102,91 @@ class Character extends MovableObjects {
     }
 
     world;
+    currentPlatform = null;                  // Plattform, auf der er zuletzt gelandet ist
+    boostPlatform = null;                    // Plattform, von der aus er schon in der Luft weitergesprungen ist
+
+    /**
+     * Wie in MovableObjects, zusätzlich: fällt er von oben auf eine Plattform, bleibt er dort stehen.
+     * Von unten springt er durch (beim Steigen wird nicht geprüft).
+     */
+    applyGravity() {
+        setStoppableInterval(() => {
+            if (this.isAboveGround() || this.speedY > 0) {
+                let feetBefore = this.getFeetY();
+                this.positionY -= this.speedY;
+                this.speedY -= this.acceleration;
+                this.landOnPlatform(feetBefore);
+                this.landOnGround();
+            }
+        }, 1000 / 25);
+    }
+
+    // von einer Plattform aus passt die Höhe nicht mehr ins 2,5er-Raster der Schwerkraft: nie unter die Bodenlinie fallen
+    landOnGround() {
+        if (this.positionY > CHARACTER_GROUND_Y) {
+            this.positionY = CHARACTER_GROUND_Y;
+            this.speedY = 0;
+        }
+    }
+
+    // auf dem Boden oder auf einer Plattform: nicht in der Luft
+    isAboveGround() {
+        if (this.isStandingOnPlatform()) return false;
+        return this.positionY < CHARACTER_GROUND_Y;
+    }
+
+    getFeetY() {
+        return this.positionY + this.height - this.offset.bottom;
+    }
+
+    /**
+     * Landet auf der Plattform, deren Oberkante die Füße in diesem Schritt von oben nach unten durchquert haben.
+     * @param {number} feetBefore - Fußhöhe vor dem Schwerkraft-Schritt
+     */
+    landOnPlatform(feetBefore) {
+        let feetNow = this.getFeetY();
+        if (!this.world || feetNow <= feetBefore) return;   // steigt: von unten geht es durch
+        let platform = this.world.level.platforms.find(p =>
+            this.isOverPlatform(p) && feetBefore <= p.positionY && feetNow >= p.positionY);
+        if (!platform) return;
+        this.positionY = platform.positionY - (this.height - this.offset.bottom);
+        this.speedY = 0;
+        this.currentPlatform = platform;
+        this.boostPlatform = null;
+    }
+
+    /**
+     * Springt er von unten durch eine Plattform, darf er direkt weiterspringen, sobald die Füße über der Oberkante sind,
+     * ohne erst auf ihr zu landen. Einmal pro Plattform, bis er wieder irgendwo steht.
+     * @returns {boolean}
+     */
+    canJumpFromPassedPlatform() {
+        let feet = this.getFeetY();
+        let platform = this.world.level.platforms.find(p => p != this.boostPlatform && this.isOverPlatform(p) &&
+            feet <= p.positionY && feet >= p.positionY - PLATFORM_JUMP_WINDOW);
+        if (!platform) return false;
+        this.boostPlatform = platform;
+        return true;
+    }
+
+    // steht genau auf der Oberkante und ist noch nicht über die Kante gelaufen
+    isStandingOnPlatform() {
+        let platform = this.currentPlatform;
+        if (!platform) return false;
+        let isOnTop = this.getFeetY() == platform.positionY && this.isOverPlatform(platform);
+        if (!isOnTop && this.speedY <= 0) this.currentPlatform = null;   // über die Kante gelaufen: fällt
+        return isOnTop;
+    }
+
+    /**
+     * @param {Platform} platform
+     * @returns {boolean} true, wenn die Hitbox waagerecht über der Plattform ist
+     */
+    isOverPlatform(platform) {
+        let left = this.positionX + this.offset.left;
+        let right = this.positionX + this.width - this.offset.right;
+        return right > platform.positionX + PLATFORM_EDGE_INSET && left < platform.positionX + platform.width - PLATFORM_EDGE_INSET;
+    }
     speed = 5;
     deadFrame = 0;
     chiliAmmo = 3;
@@ -138,6 +227,9 @@ class Character extends MovableObjects {
             }
             if (this.world.keyboard.up || this.world.keyboard.space) {
                 if (this.isAboveGround() == false) {
+                    this.boostPlatform = null;   // neuer Sprung vom Boden/von einer Plattform: Anschlusssprung wieder möglich
+                    this.jump();
+                } else if (this.canJumpFromPassedPlatform()) {
                     this.jump();
                 }
             }
