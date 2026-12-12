@@ -10,6 +10,9 @@ class Coin extends MovableObjects {
     static GROUND_MIN_Y = 330;    // Boden-Coins: im Laufen einsammelbar
     static GROUND_MAX_Y = 390;    // knapp über dem Boden
     static MAX_GROUND_COINS = 3;  // höchstens so viele Coins pro Level ohne Springen
+    static WIDTH = 50;
+    static HEIGHT = 50;
+    static PLATFORM_GAP = 14;     // Coins auf Plattformen schweben so weit über der Oberkante (im Stehen einsammelbar)
     collectFps = 15;       // Geschwindigkeit der Einsammel-Animation
 
     offset = {
@@ -42,13 +45,18 @@ class Coin extends MovableObjects {
     spinIntervalId;
     collectIntervalId;
 
-    constructor(x, isGroundCoin = false) {
+    /**
+     * @param {number} x
+     * @param {boolean} isGroundCoin - auf Laufhöhe statt nur per Sprung erreichbar
+     * @param {number} [y] - feste Höhe (z. B. auf einer Plattform), sonst zufällig
+     */
+    constructor(x, isGroundCoin = false, y = null) {
         super().loadImage(this.spinImages[0]);
 
         this.positionX = x;
-        this.positionY = isGroundCoin
+        this.positionY = y ?? (isGroundCoin
             ? Coin.randomBetween(Coin.GROUND_MIN_Y, Coin.GROUND_MAX_Y)
-            : Coin.randomBetween(Coin.JUMP_MIN_Y, Coin.JUMP_MAX_Y);
+            : Coin.randomBetween(Coin.JUMP_MIN_Y, Coin.JUMP_MAX_Y));
 
         this.loadImages(this.spinImages);
         this.loadImages(this.collectImages);
@@ -102,5 +110,36 @@ class Coin extends MovableObjects {
         offsets.sort((a, b) => a - b);
         let groundCoins = Coin.pickGroundCoinIndexes(amount);
         return offsets.map((offset, i) => new Coin(minX + offset + i * minDistance, groundCoins.includes(i)));
+    }
+
+    /**
+     * Belohnung für das Risiko: je ein Coin mittig über zufällig gewählten Plattformen.
+     * @param {Platform[]} platforms
+     * @param {number} amount - höchstens so viele (nie mehr als Plattformen)
+     * @returns {Coin[]}
+     */
+    static spawnOnPlatforms(platforms, amount) {
+        let chosen = [...platforms].sort(() => Math.random() - 0.5).slice(0, amount);
+        return chosen.map(platform => new Coin(
+            platform.positionX + platform.width / 2 - Coin.WIDTH / 2,
+            false,
+            Coin.getYOnPlatform(platform)));
+    }
+
+    /**
+     * Zufällige Coins, die in einer Plattform stecken würden, werden auf die Plattform gesetzt.
+     * @param {Coin[]} coins
+     * @param {Platform[]} platforms
+     */
+    static moveOutOfPlatforms(coins, platforms) {
+        coins.forEach(coin => {
+            let platform = platforms.find(p => coin.positionX + Coin.WIDTH > p.positionX && coin.positionX < p.positionX + p.width &&
+                coin.positionY + Coin.HEIGHT > Coin.getYOnPlatform(p) + Coin.HEIGHT && coin.positionY < p.positionY + p.height);
+            if (platform) coin.positionY = Coin.getYOnPlatform(platform);
+        });
+    }
+
+    static getYOnPlatform(platform) {
+        return platform.positionY - Coin.PLATFORM_GAP - Coin.HEIGHT;
     }
 }

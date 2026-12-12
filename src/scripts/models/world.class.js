@@ -106,9 +106,14 @@ class World {
         }
     }
 
+    // bevorzugt oben auf einer Plattform vor dem Character, sonst wie bisher halbe Bildschirmbreite voraus
     spawnMasterCoin() {
-        let x = MasterCoin.spawnX(this.character.positionX, this.endbossX);
-        this.masterCoin = new MasterCoin(x);
+        let spot = MasterCoin.findPlatformSpot(this.character.positionX, this.endbossX, this.level.platforms);
+        if (spot) {
+            this.masterCoin = new MasterCoin(spot.x, spot.y);
+        } else {
+            this.masterCoin = new MasterCoin(MasterCoin.spawnX(this.character.positionX, this.endbossX));
+        }
     }
 
     checkWin() {

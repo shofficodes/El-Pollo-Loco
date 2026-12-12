@@ -17,6 +17,7 @@ const DEFAULT_CHILIS_PER_CHICKEN = 4 / 3;                       // Boden-Chilis:
 const DEFAULT_ENEMY_SPEED = 1;                                  // Faktor auf das Grundtempo von Chickens und Küken
 const DEFAULT_PLATFORMS_PER_SEGMENT = 1;                        // Plattformen (zweite Ebene) pro Abschnitt
 const PLATFORM_BOSS_DISTANCE = 400;                             // vor dem Endboss bleibt der Boden frei von Plattformen
+const PLATFORM_COIN_SHARE = 0.4;                                // bis zu 40 % der Coins liegen als Belohnung auf Plattformen
 const LEVEL_CLOUDS_PER_SCREEN = 4;                              // höchstens 4 Wolken pro Bildschirm
 const LEVEL_COINS = 10;                                         // Coins im ganzen Level
 
@@ -102,6 +103,8 @@ function createLevel(config, chapterIndex, isFinale = false) {
     let layers = BACKGROUND_LAYER_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let clouds = CLOUD_FILES.map(file => `${config.backgroundFolder}/${file}`);
     let missingCoins = LEVEL_COINS - loadSavedCoins(config.id);   // bereits gesicherte Coins werden nicht neu gespawnt
+    let platforms = Platform.spawnRandom(rules.platforms, ENEMY_SPAWN_MIN_X, rules.endX - PLATFORM_BOSS_DISTANCE, PLATFORM_STYLES[chapterIndex]);
+    let coins = createCoins(missingCoins, platforms, spawnMaxX);
     return new Level(
         [
             ...Chicken.spawnRandom(rules.chickens, ENEMY_SPAWN_MIN_X, spawnMaxX, rules.speed),
@@ -112,12 +115,27 @@ function createLevel(config, chapterIndex, isFinale = false) {
         createBackgroundObjects(layers, -1, rules.segments + 1),   // +1 Abschnitt, damit breite Touch-Bildschirme am Levelende keine Lücke zeigen
         ThrowableObject.spawnRandom(rules.chilis, 200, spawnMaxX),
         rules.endX,
-        Coin.spawnRandom(missingCoins, 200, spawnMaxX),
+        coins,
         LEVEL_COINS,
         config.id,
         LEVEL_START_X,
-        Platform.spawnRandom(rules.platforms, ENEMY_SPAWN_MIN_X, rules.endX - PLATFORM_BOSS_DISTANCE, PLATFORM_STYLES[chapterIndex])
+        platforms
     );
+}
+
+/**
+ * Ein Teil der Coins liegt auf Plattformen, der Rest zufällig im Level (aber nie in einer Plattform).
+ * @param {number} amount - so viele Coins fehlen noch in diesem Level
+ * @param {Platform[]} platforms
+ * @param {number} maxX - späteste Position
+ * @returns {Coin[]}
+ */
+function createCoins(amount, platforms, maxX) {
+    let onPlatforms = Math.min(platforms.length, Math.floor(amount * PLATFORM_COIN_SHARE));
+    let platformCoins = Coin.spawnOnPlatforms(platforms, onPlatforms);
+    let otherCoins = Coin.spawnRandom(amount - onPlatforms, 200, maxX);
+    Coin.moveOutOfPlatforms(otherCoins, platforms);
+    return [...platformCoins, ...otherCoins];
 }
 
 // legt alle Ebenen für jeden Abschnitt von firstSegment bis lastSegment nebeneinander

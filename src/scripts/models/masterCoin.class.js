@@ -15,6 +15,7 @@ class MasterCoin extends MovableObjects {
     static SPAWN_DISTANCE = 360;           // halbe Bildschirmbreite vor dem Character
     static BOSS_DISTANCE = 3 * 50;         // mindestens 3 Coin-Breiten Abstand zum Endboss
     static SIZE = 60;
+    static PLATFORM_GAP = 14;              // auf einer Plattform: so weit schwebt er über der Oberkante
 
     spinImages = [
         'assets/imgs/coin_complete/spin/coin_1.png',
@@ -106,6 +107,23 @@ class MasterCoin extends MovableObjects {
     static spawnX(characterX, endbossX) {
         let maxX = endbossX - MasterCoin.BOSS_DISTANCE - MasterCoin.SIZE;
         return Math.min(characterX + MasterCoin.SPAWN_DISTANCE, maxX);
+    }
+
+    /**
+     * Liegt vor dem Character eine Plattform im Bildschirm (und vor dem Endboss), erscheint der MasterCoin oben drauf.
+     * @returns {{x: number, y: number} | null} Position über der Plattform oder null, wenn keine passt
+     */
+    static findPlatformSpot(characterX, endbossX, platforms) {
+        let maxX = endbossX - MasterCoin.BOSS_DISTANCE - MasterCoin.SIZE;
+        let platform = platforms.find(p => {
+            let centerX = p.positionX + p.width / 2;
+            return centerX > characterX + 200 && centerX < characterX + MasterCoin.SPAWN_DISTANCE * 2 && centerX < maxX;
+        });
+        if (!platform) return null;
+        return {
+            x: platform.positionX + platform.width / 2 - MasterCoin.SIZE / 2,
+            y: platform.positionY - MasterCoin.PLATFORM_GAP - MasterCoin.SIZE
+        };
     }
 
     // zufälliger Punkt, an dem der Spawn ausgelöst wird, so dass der Coin immer volle
